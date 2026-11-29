@@ -1,0 +1,174 @@
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+    margin: 0;
+    min-width: 20rem;
+    color: var(--color-text);
+    background: var(--color-bg);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--color-accent-text); text-underline-offset: 0.22em; }
+a:hover { color: var(--color-text); }
+img, canvas, svg { max-width: 100%; }
+button, input, textarea { font: inherit; }
+
+:focus-visible {
+    outline: 0.15rem solid var(--color-focus);
+    outline-offset: 0.2rem;
+}
+
+::selection { color: #fff; background: var(--color-accent); }
+
+.skip-link {
+    position: fixed;
+    z-index: 200;
+    top: var(--space-4);
+    left: var(--space-4);
+    translate: 0 -200%;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    color: #0b090a;
+    background: #fff;
+    font-weight: 800;
+}
+
+.skip-link:focus { translate: 0; }
+
+.container {
+    position: relative;
+    width: min(var(--content-width), calc(100% - 3rem));
+    margin-inline: auto;
+}
+
+h1,
+h2,
+h3 {
+    margin-block: 0 0.5em;
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: 0.01em;
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: manual;
+    text-transform: uppercase;
+    text-wrap: balance;
+}
+
+h1 { font-size: clamp(1.3rem, 6vw, 6.5rem); }
+#legal-title { font-size: clamp(1.1rem, 5vw, 4rem); }
+h2 { font-size: clamp(1.25rem, 3.6vw, 3.6rem); }
+h3 { font-size: clamp(1.1rem, 1.2vw + 0.7rem, 1.5rem); letter-spacing: 0.02em; }
+p { max-width: 68ch; margin-block: 0; }
+
+.lede { color: var(--color-text-muted); font-size: clamp(1.1rem, 2vw, 1.2rem); line-height: 1.65; }
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.eyebrow::before {
+    width: 1.6rem;
+    height: 1.5px;
+    background: var(--color-accent-light);
+    content: "";
+    transition: width var(--transition-base);
+}
+
+.eyebrow:hover::before { width: 2.75rem; }
+
+.stroke {
+    position: relative;
+    display: inline-block;
+    color: transparent;
+    font-family: var(--font-outline);
+    font-weight: 700;
+    letter-spacing: 0;
+    -webkit-text-stroke: 2px var(--color-accent-light);
+}
+
+/* Glitch automatique, sans survol : une rafale au chargement (après le loader), puis toutes les 2,8 s environ.
+   Deux calques décalés (rouge et clair) copient le texte via data-text et sont découpés en bandes. */
+@media (prefers-reduced-motion: no-preference) {
+    .stroke {
+        --glitch-delay: 0.4s;
+
+        animation: glitch-body 2.8s steps(1, end) var(--glitch-delay) infinite;
+    }
+
+    .js:not(.no-loader) .stroke { --glitch-delay: 3.8s; }
+
+    .stroke[data-text]::before,
+    .stroke[data-text]::after {
+        position: absolute;
+        inset: 0;
+        color: transparent;
+        content: attr(data-text);
+        content: attr(data-text) / "";
+        opacity: 0;
+        pointer-events: none;
+        -webkit-text-stroke: 2px var(--color-accent-light);
+        animation: glitch-slice-a 2.8s steps(1, end) var(--glitch-delay) infinite;
+    }
+
+    .stroke[data-text]::after {
+        -webkit-text-stroke-color: var(--color-text);
+        animation-name: glitch-slice-b;
+    }
+}
+
+@keyframes glitch-body {
+    0% { color: var(--color-accent-light); transform: skewX(-8deg); }
+    3% { color: transparent; transform: translateX(4px); }
+    6% { color: var(--color-accent-light); transform: skewX(6deg) translateX(-3px); }
+    9% { color: transparent; transform: translateX(-2px); }
+    12% { color: var(--color-accent-light); transform: none; }
+    14%, 100% { color: transparent; transform: none; }
+}
+
+@keyframes glitch-slice-a {
+    0% { opacity: 1; clip-path: inset(8% 0 62% 0); transform: translate(-7px, 0); }
+    3% { opacity: 1; clip-path: inset(52% 0 14% 0); transform: translate(6px, -1px); }
+    6% { opacity: 1; clip-path: inset(30% 0 40% 0); transform: translate(-4px, 1px); }
+    9% { opacity: 1; clip-path: inset(72% 0 4% 0); transform: translate(7px, 0); }
+    12% { opacity: 1; clip-path: inset(2% 0 80% 0); transform: translate(-5px, 0); }
+    14%, 100% { opacity: 0; }
+}
+
+@keyframes glitch-slice-b {
+    0% { opacity: 0.9; clip-path: inset(60% 0 10% 0); transform: translate(6px, 1px); }
+    3% { opacity: 0.9; clip-path: inset(15% 0 55% 0); transform: translate(-6px, 0); }
+    6% { opacity: 0.9; clip-path: inset(44% 0 30% 0); transform: translate(5px, -1px); }
+    9% { opacity: 0.9; clip-path: inset(80% 0 2% 0); transform: translate(-7px, 0); }
+    12% { opacity: 0.9; clip-path: inset(22% 0 50% 0); transform: translate(3px, 0); }
+    14%, 100% { opacity: 0; }
+}
+
+.mono { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted); }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
