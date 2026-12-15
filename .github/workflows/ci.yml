@@ -74,8 +74,6 @@ jobs:
       - run: php artisan test --coverage --fail-on-skipped
       - run: vendor/bin/pint --test
       - run: composer analyse
-      - name: Composer security audit
-        run: composer audit --locked --no-interaction
 
   frontend:
     runs-on: ubuntu-latest
@@ -86,8 +84,6 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: npm security audit
-        run: npm audit --audit-level=critical
       - run: npm run lint
       - run: npm run stylelint
       - run: npm run build
@@ -174,10 +170,6 @@ jobs:
           docker build --target web -t portfolio-web:ci -f docker/php/Dockerfile .
       - name: Check deploy script
         run: bash -n scripts/deploy.sh
-      - name: Scan production image for known vulnerabilities (Trivy)
-        run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
-            image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --no-progress portfolio-app:ci
 
   security:
     runs-on: ubuntu-latest
