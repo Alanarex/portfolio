@@ -42,7 +42,8 @@ AGENTS.md
 .understand-anything/
 
 # Internal documentation, planning and working files
-/docs/
+/docs/*
+!/docs/adr/
 /backlog/
 /brag-output/
 PROJECT_STATUS.md
