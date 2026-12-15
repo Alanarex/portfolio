@@ -409,7 +409,6 @@ html.menu-open { overflow: hidden; }
         grid-template-columns: 1fr;
         padding: 0 1.1rem;
         border-radius: 1.1rem;
-        scroll-margin-top: 4.5rem;
     }
 
     [data-accordion] .skillmap__panel::before {
