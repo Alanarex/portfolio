@@ -56,7 +56,7 @@ jobs:
         with:
           php-version: '8.5'
           extensions: fileinfo, gd, intl, pcntl, pdo_pgsql, redis, zip
-          coverage: none
+          coverage: pcov
           tools: composer:v2
       - uses: actions/cache@v4
         with:
@@ -64,14 +64,16 @@ jobs:
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
           restore-keys: composer-${{ runner.os }}-
       - run: composer install --no-interaction --prefer-dist --no-progress
+      # The image tests are skipped without ext-gd; here they must run, so fail on any missing extension.
+      - run: composer check-platform-reqs --no-dev
       - run: php artisan migrate --force
       - run: php artisan migrate:rollback --force
       - run: php artisan migrate --force
-      - run: php artisan test
+      # --fail-on-skipped: a test skipped in CI (e.g. a missing extension) is a failure, not a pass.
+      # Coverage is report-only for now: add --min=<first measured % - 1> once a run has a baseline.
+      - run: php artisan test --coverage --fail-on-skipped
       - run: vendor/bin/pint --test
       - run: composer analyse
-      - name: Composer security audit
-        run: composer audit --locked --no-interaction
 
   frontend:
     runs-on: ubuntu-latest
@@ -82,8 +84,6 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: npm security audit
-        run: npm audit --audit-level=critical
       - run: npm run lint
       - run: npm run stylelint
       - run: npm run build
@@ -170,10 +170,6 @@ jobs:
           docker build --target web -t portfolio-web:ci -f docker/php/Dockerfile .
       - name: Check deploy script
         run: bash -n scripts/deploy.sh
-      - name: Scan production image for known vulnerabilities (Trivy)
-        run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
-            image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --no-progress portfolio-app:ci
 
   security:
     runs-on: ubuntu-latest

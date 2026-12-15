@@ -11,6 +11,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
 use Sentry\Laravel\Integration;
 
@@ -38,6 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdministrator::class,
             'admin.locale' => SetAdminLocale::class,
         ]);
+        // Check the administrator before route model binding, so a non-administrator gets 403
+        // for every dashboard URL and cannot tell existing record ids from missing ones (404).
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureAdministrator::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // No-op until SENTRY_LARAVEL_DSN is set in the server .env.

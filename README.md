@@ -72,6 +72,7 @@ The site runs on <http://localhost:8080> and outgoing mail is caught by Mailpit 
 ## Quality checks
 
 ```bash
+composer check-platform-reqs   # the image tests are skipped without ext-gd
 php artisan test
 vendor/bin/pint --test
 composer analyse
