@@ -20,8 +20,8 @@ RUN apt-get update \
         libjpeg62-turbo-dev \
         libwebp-dev \
         unzip \
-    && apt-get install -y --no-install-recommends --only-upgrade \
-        linux-libc-dev libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 \
+    # Apply every Debian security fix published since the base image was built, not a hand-picked list.
+    && apt-get upgrade -y --no-install-recommends \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd intl pcntl pdo_pgsql zip \
     && pecl install redis \
