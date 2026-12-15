@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 use Modules\Projects\Enums\MediaKind;
 
 /**
@@ -32,7 +31,6 @@ use Modules\Projects\Enums\MediaKind;
  * @property CarbonImmutable|null $deletion_pending_at
  * @property-read Project|null $project
  * @property-read Collection<int, MediaAssetTranslation> $translations
- * @property Carbon|null $updated_at
  */
 #[Fillable([
     'uuid', 'project_id', 'kind', 'disk', 'path', 'original_filename', 'mime_type', 'extension',

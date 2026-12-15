@@ -27,7 +27,6 @@ final readonly class PublicProjectData
         public array $sections,
         public array $media,
         public array $skillKeys = [],
-        public ?string $updatedAt = null,
     ) {}
 
     /** @return array<string, mixed> */
@@ -73,7 +72,6 @@ final readonly class PublicProjectData
             'sections' => $this->sections,
             'media' => $this->media,
             'skill_keys' => $this->skillKeys,
-            'updated_at' => $this->updatedAt,
         ], JSON_THROW_ON_ERROR);
     }
 
@@ -93,8 +91,7 @@ final readonly class PublicProjectData
          *     demo_url: string|null,
          *     sections: list<array{type: string, heading: string, body: string}>,
          *     media: list<array<string, mixed>>,
-         *     skill_keys?: list<string>,
-         *     updated_at?: string|null
+         *     skill_keys?: list<string>
          * } $data
          */
         $data = json_decode($payload, true, flags: JSON_THROW_ON_ERROR);
@@ -113,7 +110,6 @@ final readonly class PublicProjectData
             sections: $data['sections'],
             media: $data['media'],
             skillKeys: $data['skill_keys'] ?? [],
-            updatedAt: $data['updated_at'] ?? null,
         );
     }
 }

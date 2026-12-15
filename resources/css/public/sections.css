@@ -189,15 +189,11 @@ html:not(.js) [data-three-preview-load] { display: none; }
 .map__stop:focus-visible { outline: none; }
 
 .map__stop:hover .map__ring,
+.map__stop:focus-visible .map__ring,
 .map__stop.is-passed .map__ring { stroke: var(--color-accent-light); }
 
 .map__stop.is-active .map__ring { fill: var(--color-accent); stroke: var(--color-accent-light); transform: scale(1.25); }
 .map__stop.is-active .map__num { fill: var(--color-accent-ink); }
-
-/* Focus clavier : un indicateur propre (anneau épais couleur focus + libellé souligné), distinct des états
-   « actif » et « dépassé » qui utilisent déjà l'anneau rouge (WCAG 2.4.7). Placé après .is-active pour l'emporter. */
-.map__stop:focus-visible .map__ring { stroke: var(--color-focus); stroke-width: 6; }
-.map__stop:focus-visible .map__label { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
 .map__stop.is-active .map__label,
 .map__stop:hover .map__label,
@@ -312,7 +308,7 @@ html:not(.js) [data-three-preview-load] { display: none; }
     }
 
     .map__pulse { fill: none; stroke: var(--color-accent-light); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
-    .map__stop.is-active .map__pulse { animation: ring-pulse 1.8s var(--ease) 2; /* WCAG 2.2.2 : relancé à chaque étape, arrêté avant 5 s. */ }
+    .map__stop.is-active .map__pulse { animation: ring-pulse 1.8s var(--ease) infinite; }
 }
 
 @keyframes card-sweep {

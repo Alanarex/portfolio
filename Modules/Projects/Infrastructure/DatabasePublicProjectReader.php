@@ -149,27 +149,7 @@ final class DatabasePublicProjectReader implements PublicProjectReader
                 ], static fn (mixed $value): bool => $value !== null);
             })->all(),
             skillKeys: $project->skills->pluck('skill_key')->sort()->values()->all(),
-            updatedAt: $this->lastModified($project),
         );
-    }
-
-    /**
-     * Dernière modification visible de l'étude de cas (projet, traduction, sections et médias publics), au format
-     * ISO 8601 : <lastmod> du sitemap et dateModified du balisage schema.org.
-     */
-    private function lastModified(Project $project): ?string
-    {
-        $dates = collect([$project->updated_at, $project->translations->first()?->updated_at]);
-        foreach ($project->caseStudySections as $section) {
-            $dates->push($section->updated_at, $section->translations->first()?->updated_at);
-        }
-        foreach ($project->mediaAssets as $asset) {
-            $dates->push($asset->updated_at, $asset->translations->first()?->updated_at);
-        }
-
-        $latest = $dates->filter()->max();
-
-        return $latest instanceof \DateTimeInterface ? $latest->format(DATE_ATOM) : null;
     }
 
     private function supports(string $locale): bool

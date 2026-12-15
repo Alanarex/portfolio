@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 use Modules\Projects\Database\Factories\ProjectFactory;
 use Modules\Projects\Enums\ProjectLifecycle;
 use Modules\Projects\Enums\PublicationStatus;
@@ -42,7 +41,6 @@ use Modules\Projects\Enums\RepositoryVisibility;
  * @property-read Collection<int, ProjectTranslation> $translations
  * @property-read Collection<int, CaseStudySection> $caseStudySections
  * @property-read Collection<int, MediaAsset> $mediaAssets
- * @property Carbon|null $updated_at
  */
 #[Fillable([
     'uuid', 'slug', 'lifecycle_status', 'technologies', 'start_year', 'start_month', 'end_year',

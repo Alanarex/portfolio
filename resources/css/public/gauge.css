@@ -51,7 +51,7 @@
 
 @keyframes loader-out {
     0%,
-    80% { opacity: 1; visibility: visible; }
+    90% { opacity: 1; visibility: visible; }
 
     100% { opacity: 0; visibility: hidden; }
 }
@@ -69,9 +69,7 @@
 
 .js:not(.no-loader) .loader {
     display: grid;
-
-    /* Court (1,2 s) : l'écran d'accueil masque le contenu principal (LCP) à la première visite. */
-    animation: loader-out 1.2s linear both, boot 1s cubic-bezier(0.45, 0, 0.2, 1) both;
+    animation: loader-out 3.9s linear both, boot 3.4s cubic-bezier(0.45, 0, 0.2, 1) both;
 }
 
 .loader__inner {
@@ -79,5 +77,5 @@
     gap: var(--space-5);
     justify-items: center;
     width: min(22rem, 80%);
-    animation: loader-lift 300ms 0.95s var(--ease) both;
+    animation: loader-lift 700ms 3.2s var(--ease) both;
 }

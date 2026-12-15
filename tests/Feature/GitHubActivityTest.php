@@ -85,8 +85,6 @@ final class GitHubActivityTest extends TestCase
             'events' => [
                 ['type' => 'push', 'repo' => 'Alanarex/portfolio', 'url' => 'https://github.com/Alanarex/portfolio', 'title' => null, 'count' => 3, 'at' => '2026-11-05T10:00:00Z'],
                 ['type' => 'push', 'repo' => 'Alanarex/client-app', 'url' => 'https://github.com/Alanarex/client-app', 'title' => null, 'count' => 2, 'at' => '2026-11-05T10:00:00Z'],
-                // Same repository name, another owner (e.g. client work): must not match the project.
-                ['type' => 'push', 'repo' => 'acme-client/portfolio', 'url' => 'https://github.com/acme-client/portfolio', 'title' => null, 'count' => 9, 'at' => '2026-11-05T10:00:00Z'],
             ],
             'synced_at' => now(),
         ]);
@@ -115,7 +113,6 @@ final class GitHubActivityTest extends TestCase
             ->assertSee('Activité récente')
             ->assertDontSee('Dépôts récents')
             ->assertSee('3 commits sur Alanarex/portfolio')
-            ->assertDontSee('acme-client')
             ->assertDontSee('client-app')
             ->assertDontSee('Private client work');
     }

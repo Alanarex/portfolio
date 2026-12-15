@@ -116,12 +116,6 @@ final class SyncContributionCalendars
             }
         }
 
-        // Every day cell has a tooltip. If most are unmatched, the markup changed: keep the previous calendar
-        // rather than overwriting it with a partial or empty one.
-        if (count($days) < (int) ceil(count($dates) * 0.9)) {
-            throw new \UnexpectedValueException('GitHub contributions page tooltips no longer match its day cells.');
-        }
-
         return $days;
     }
 

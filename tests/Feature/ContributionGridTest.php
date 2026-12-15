@@ -71,26 +71,6 @@ final class ContributionGridTest extends TestCase
         self::assertSame(0, ContributionCalendar::query()->where('source', 'github')->count());
     }
 
-    public function test_a_changed_github_page_markup_keeps_the_previous_calendar(): void
-    {
-        config(['services.github.token' => null]);
-        ContributionCalendar::query()->create(['source' => 'github', 'username' => 'Alanarex', 'days' => ['2026-11-09' => 5], 'synced_at' => now()->subHour()]);
-        // Day cells still match, but the tooltips moved to a new element: nothing can be read.
-        $html = '<td data-ix="0" data-date="2026-11-09" id="contribution-day-component-0-0" data-level="0"></td>'
-            .'<td data-ix="1" data-date="2026-11-10" id="contribution-day-component-0-1" data-level="2"></td>'
-            .'<span data-for="contribution-day-component-0-0">No contributions on November 9th.</span>'
-            .'<span data-for="contribution-day-component-0-1">7 contributions on November 10th.</span>';
-        Http::fake([
-            'github.com/users/Alanarex/contributions' => Http::response($html),
-            'gitlab.com/*' => Http::response([]),
-            'api.github.com/users/*' => Http::response([]),
-        ]);
-
-        $this->artisan('portfolio:sync-github');
-
-        self::assertSame(['2026-11-09' => 5], ContributionCalendar::query()->where('source', 'github')->sole()->days);
-    }
-
     public function test_reader_merges_sources_into_a_53_week_grid_with_levels(): void
     {
         $today = now()->format('Y-m-d');

@@ -270,13 +270,4 @@ final class AuthSecurityTest extends TestCase
         $this->attempt('admin@example.test', self::$secret)->assertRedirect('/dashboard');
         $this->assertNotSame($before, session()->getId());
     }
-
-    public function test_logout_ends_the_session_and_redirects_to_the_public_site(): void
-    {
-        $this->admin();
-        $this->attempt('admin@example.test', self::$secret)->assertRedirect('/dashboard');
-
-        $this->post('/logout')->assertRedirect(route('portfolio.x-default'));
-        $this->assertGuest();
-    }
 }

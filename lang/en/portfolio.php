@@ -229,7 +229,6 @@ return [
     'three_d' => [
         'eyebrow' => 'Journey',
         'load' => 'View the journey in 3D',
-        'loading' => 'Loading the 3D journey',
         'intro' => 'Scroll down: the car drives on and every road sign is a step of my journey, from studies to current missions. Drag to look around.',
         'unavailable' => '3D view is not available on this device: every step is still listed below.',
         'steps' => 'Journey steps',
@@ -337,7 +336,6 @@ return [
         'privacy_description' => 'Privacy and public-data controls for Alaa Khalil’s portfolio.',
         'legal_title' => 'Legal notice — Alaa Khalil',
         'legal_description' => 'Publisher, host, personal data and credits for Alaa Khalil’s portfolio.',
-        'og_image_alt' => 'Alaa Khalil, PHP / Laravel developer — alaakhalil.dev portfolio',
     ],
     'http_errors' => [
         'back_home' => 'Back to the portfolio',

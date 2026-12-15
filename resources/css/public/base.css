@@ -2,8 +2,7 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-/* WCAG 2.4.11 : un élément qui reçoit le focus (Maj+Tab, ancre) ne passe pas sous l'en-tête collant. */
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 1rem); }
+html { scroll-behavior: smooth; }
 
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
@@ -106,17 +105,16 @@ p { max-width: 68ch; margin-block: 0; }
     -webkit-text-stroke: 2px var(--color-accent-light);
 }
 
-/* Glitch automatique, sans survol : deux rafales au chargement (après le loader), à 2,8 s d’intervalle, puis le titre se fige
-   (WCAG 2.2.2 : aucun mouvement automatique au-delà de 5 s ; une seule rafale par seconde, sous le seuil de 3 flashs du 2.3.1).
+/* Glitch automatique, sans survol : une rafale au chargement (après le loader), puis toutes les 2,8 s environ.
    Deux calques décalés (rouge et clair) copient le texte via data-text et sont découpés en bandes. */
 @media (prefers-reduced-motion: no-preference) {
     .stroke {
         --glitch-delay: 0.4s;
 
-        animation: glitch-body 2.8s steps(1, end) var(--glitch-delay) 2;
+        animation: glitch-body 2.8s steps(1, end) var(--glitch-delay) infinite;
     }
 
-    .js:not(.no-loader) .stroke { --glitch-delay: 1.3s; }
+    .js:not(.no-loader) .stroke { --glitch-delay: 3.8s; }
 
     .stroke[data-text]::before,
     .stroke[data-text]::after {
@@ -128,7 +126,7 @@ p { max-width: 68ch; margin-block: 0; }
         opacity: 0;
         pointer-events: none;
         -webkit-text-stroke: 2px var(--color-accent-light);
-        animation: glitch-slice-a 2.8s steps(1, end) var(--glitch-delay) 2;
+        animation: glitch-slice-a 2.8s steps(1, end) var(--glitch-delay) infinite;
     }
 
     .stroke[data-text]::after {

@@ -72,7 +72,6 @@ The site runs on <http://localhost:8080> and outgoing mail is caught by Mailpit 
 ## Quality checks
 
 ```bash
-composer check-platform-reqs   # the image tests are skipped without ext-gd
 php artisan test
 vendor/bin/pint --test
 composer analyse
@@ -81,9 +80,6 @@ npm run stylelint
 npm run build
 npm run test:e2e
 ```
-
-The PHP tests always run on in-memory SQLite (forced in `phpunit.xml`), so they are safe inside the dev container and
-never touch the development database. CI runs them against PostgreSQL and Redis with `phpunit.ci.xml`.
 
 The browser tests need a running application with test data. See [the CI workflow](.github/workflows/ci.yml) for the exact setup.
 

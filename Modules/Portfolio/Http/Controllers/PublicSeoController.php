@@ -7,7 +7,6 @@ namespace Modules\Portfolio\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Response;
 use Modules\Projects\Contracts\PublicProjectReader;
-use Modules\Projects\Data\PublicProjectData;
 
 final class PublicSeoController extends Controller
 {
@@ -21,11 +20,9 @@ final class PublicSeoController extends Controller
                 'location' => route('portfolio.home', ['locale' => $locale]),
                 'alternates' => $this->alternates('portfolio.home'),
             ];
-            $projects = $this->projects->all($locale);
             $urls[] = [
                 'location' => route('portfolio.projects.index', ['locale' => $locale]),
                 'alternates' => $this->alternates('portfolio.projects.index'),
-                'lastModified' => $this->latest(array_map(static fn (PublicProjectData $project): ?string => $project->updatedAt, $projects)),
             ];
 
             $urls[] = [
@@ -38,11 +35,10 @@ final class PublicSeoController extends Controller
                 'alternates' => $this->alternates('portfolio.privacy'),
             ];
 
-            foreach ($projects as $project) {
+            foreach ($this->projects->all($locale) as $project) {
                 $urls[] = [
                     'location' => route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug]),
                     'alternates' => $this->projectAlternates($project->slug),
-                    'lastModified' => $project->updatedAt,
                 ];
             }
         }
@@ -66,24 +62,16 @@ final class PublicSeoController extends Controller
         ]), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
-    /**
-     * Annotations hreflang d'une page traduite, avec x-default sur la version française (comme dans le <head>).
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     private function alternates(string $routeName): array
     {
-        $fr = route($routeName, ['locale' => 'fr']);
-
-        return ['fr' => $fr, 'en' => route($routeName, ['locale' => 'en']), 'x-default' => $fr];
+        return [
+            'fr' => route($routeName, ['locale' => 'fr']),
+            'en' => route($routeName, ['locale' => 'en']),
+        ];
     }
 
-    /**
-     * Étude de cas : paire FR/EN si elle est publiée dans les deux langues ; sinon, seule la version existante est
-     * déclarée (avec x-default), comme dans le <head> : aucun hreflang ne pointe vers la liste de l'autre langue.
-     *
-     * @return array<string, string>
-     */
+    /** @return array<string, string> */
     private function projectAlternates(string $slug): array
     {
         $alternates = [];
@@ -93,19 +81,6 @@ final class PublicSeoController extends Controller
             }
         }
 
-        return $alternates === [] ? [] : [...$alternates, 'x-default' => $alternates['fr'] ?? $alternates['en']];
-    }
-
-    /** @param  list<string|null>  $dates  Dates ISO 8601 */
-    private function latest(array $dates): ?string
-    {
-        $dates = array_values(array_filter($dates, static fn (?string $date): bool => $date !== null));
-        if ($dates === []) {
-            return null;
-        }
-
-        usort($dates, static fn (string $a, string $b): int => strtotime($b) <=> strtotime($a));
-
-        return $dates[0];
+        return $alternates;
     }
 }

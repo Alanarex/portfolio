@@ -40,7 +40,7 @@
     margin-left: 0.15rem;
     border-radius: 50%;
     background: var(--color-accent-light);
-    animation: blink 1.6s 3; /* WCAG 2.2.2 : arrêt avant 5 s. */
+    animation: blink 1.6s infinite;
 }
 
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
@@ -182,7 +182,7 @@ body:has(.hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
     border-radius: 2px;
     background: var(--color-accent-light);
     content: "";
-    animation: cue 1.6s var(--ease) 3; /* WCAG 2.2.2 : arrêt avant 5 s. */
+    animation: cue 1.6s var(--ease) infinite;
 }
 
 @keyframes cue {

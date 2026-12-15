@@ -13,7 +13,6 @@ try {
 
 // Compteur du loader : Safari ne redessine pas un `counter()` piloté par une propriété animée (il reste à 0 puis saute à
 // la valeur finale). On écrit donc le nombre en JavaScript, calé sur l'animation CSS `boot` (même durée et mêmes paliers).
-const BOOT_MS = 1000; // durée de l'animation CSS `boot` (gauge.css)
 const loaderSpeed = document.querySelector<HTMLElement>('.loader .gauge__speed');
 
 if (loaderSpeed && !root.classList.contains('no-loader')) {
@@ -32,9 +31,9 @@ if (loaderSpeed && !root.classList.contains('no-loader')) {
 
         return at(y1, y2, (lo + hi) / 2);
     };
-    // Paliers de `boot` (1 s) : 0 → 320 km/h à 52 %, retour au ralenti (29) à 78 %.
+    // Paliers de `boot` (3,4 s) : 0 → 320 km/h à 52 %, retour au ralenti (29) à 78 %.
     const speedAt = (ms: number): number => {
-        const progress = Math.min(Math.max(ms / BOOT_MS, 0), 1);
+        const progress = Math.min(Math.max(ms / 3400, 0), 1);
 
         if (progress <= 0.52) return 320 * bezier(progress / 0.52);
         if (progress <= 0.78) return 320 + (29 - 320) * bezier((progress - 0.52) / 0.26);
@@ -61,7 +60,7 @@ if (loaderSpeed && !root.classList.contains('no-loader')) {
             last = value;
         }
 
-        if (elapsed < BOOT_MS) requestAnimationFrame(tick);
+        if (elapsed < 3400) requestAnimationFrame(tick);
     };
 
     requestAnimationFrame(tick);

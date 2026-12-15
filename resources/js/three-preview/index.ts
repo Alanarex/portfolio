@@ -121,12 +121,6 @@ if (preview) {
             event.stopPropagation();
             history.pushState(null, '', url.hash);
             jumpTo(targetTop);
-            // Le saut natif est annulé : on déplace nous-mêmes le focus sur la cible, sinon le prochain Tab
-            // repartirait du lien d'en-tête (WCAG 2.4.3).
-            if (!target.hasAttribute('tabindex') && target.tabIndex < 0) {
-                target.setAttribute('tabindex', '-1');
-            }
-            target.focus({ preventScroll: true });
         },
         true,
     );
