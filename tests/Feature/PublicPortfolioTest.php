@@ -166,6 +166,22 @@ final class PublicPortfolioTest extends TestCase
 
         $this->get('/fr/projects/draft-project')->assertNotFound();
         $this->get('/en/projects/french-only-project')->assertNotFound();
+
+        // Sans traduction anglaise : aucun hreflang vers la liste EN, le sélecteur de langue y mène toujours.
+        $frenchOnly = url('/fr/projects/french-only-project');
+        $this->get('/fr/projects/french-only-project')
+            ->assertOk()
+            ->assertSee('hreflang="fr" href="'.$frenchOnly.'"', false)
+            ->assertSee('hreflang="x-default" href="'.$frenchOnly.'"', false)
+            ->assertDontSee('rel="alternate" hreflang="en"', false)
+            ->assertDontSee('og:locale:alternate', false)
+            ->assertSee('class="lang-switch" href="'.url('/en/projects').'"', false);
+
+        // Projet traduit : la paire réciproque FR/EN reste déclarée.
+        $this->get('/fr/projects/'.$published->slug)
+            ->assertOk()
+            ->assertSee('hreflang="en" href="'.url('/en/projects/'.$published->slug).'"', false)
+            ->assertSee('hreflang="x-default" href="'.url('/fr/projects/'.$published->slug).'"', false);
     }
 
     public function test_media_delivery_rechecks_project_publication_locale_and_asset_visibility(): void
