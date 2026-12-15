@@ -81,7 +81,7 @@
     animation: term-type 0.9s steps(var(--n)) var(--d, 0s) both;
 }
 
-.terminal__caret { display: inline-block; width: 0.6ch; height: 1.1em; vertical-align: text-bottom; background: var(--color-accent-text); animation: term-blink 1s steps(1) infinite; }
+.terminal__caret { display: inline-block; width: 0.6ch; height: 1.1em; vertical-align: text-bottom; background: var(--color-accent-text); animation: term-blink 1s steps(1) 5; }
 
 /* Mode interactif (public/terminal.ts) : réponses, champ de saisie réel, défilement interne */
 .terminal--live { display: flex; flex-direction: column; }
