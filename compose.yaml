@@ -21,7 +21,7 @@ x-app: &app
     DB_USERNAME: ${DB_USERNAME:-portfolio}
     DB_PASSWORD: ${DB_PASSWORD:-change-me-locally}
     CACHE_STORE: redis
-    SESSION_DRIVER: redis
+    SESSION_DRIVER: database
     QUEUE_CONNECTION: redis
     REDIS_HOST: redis
     REDIS_PORT: "6379"

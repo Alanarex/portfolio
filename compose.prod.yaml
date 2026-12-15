@@ -17,7 +17,7 @@ x-app: &app
     DB_HOST: postgres
     DB_PORT: "5432"
     CACHE_STORE: redis
-    SESSION_DRIVER: redis
+    SESSION_DRIVER: database
     QUEUE_CONNECTION: redis
     REDIS_HOST: redis
     REDIS_PORT: "6379"
