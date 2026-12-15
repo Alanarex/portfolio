@@ -229,6 +229,7 @@ return [
     'three_d' => [
         'eyebrow' => 'Parcours',
         'load' => 'Voir le parcours en 3D',
+        'loading' => 'Chargement du parcours 3D',
         'intro' => 'Faites défiler : la voiture roule et chaque panneau au bord de la route est une étape de mon parcours, des études aux missions actuelles. Glissez pour tourner autour d’elle.',
         'unavailable' => 'La vue 3D n’est pas disponible sur cet appareil : toutes les étapes restent listées ci-dessous.',
         'steps' => 'Étapes du parcours',

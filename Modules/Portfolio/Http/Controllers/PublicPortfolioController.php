@@ -75,24 +75,26 @@ final class PublicPortfolioController extends Controller
             return null;
         }
 
+        // Keyed by the full "owner/name": a repository of another owner with the same name never matches.
         $allowed = [];
         foreach ($this->projects->all($locale) as $project) {
-            if ($project->repositoryUrl !== null) {
-                $allowed[strtolower(basename(rtrim($project->repositoryUrl, '/')))] = $project->slug;
+            $key = $project->repositoryUrl !== null ? self::githubRepository($project->repositoryUrl) : null;
+            if ($key !== null) {
+                $allowed[$key] = $project->slug;
             }
         }
 
         $repositories = [];
         foreach ($activity->repositories as $repository) {
-            $key = strtolower($repository['name']);
-            if (isset($allowed[$key])) {
+            $key = self::githubRepository($repository['url']);
+            if ($key !== null && isset($allowed[$key])) {
                 $repository['project_slug'] = $allowed[$key];
                 $repositories[] = $repository;
             }
         }
         $events = array_values(array_filter(
             $activity->events,
-            fn (array $event): bool => isset($allowed[strtolower(basename($event['repo']))]) && $event['type'] !== '',
+            fn (array $event): bool => isset($allowed[strtolower($event['repo'])]) && $event['type'] !== '',
         ));
 
         return new PublicGitHubActivityData($activity->username, $repositories, $events, $activity->syncedAt);
@@ -465,5 +467,22 @@ final class PublicPortfolioController extends Controller
         $manifest = ($settings?->featureFlags['activity'] ?? false) === true ? $manifest : $manifest->withoutTargets(['activite']);
 
         return $manifest->hotspots === [] ? null : $manifest;
+    }
+
+    /** "owner/name" (lowercase) of a github.com repository URL, or null for any other URL. */
+    private static function githubRepository(string $url): ?string
+    {
+        $parts = parse_url(trim($url));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if (! in_array($host, ['github.com', 'www.github.com'], true)) {
+            return null;
+        }
+
+        $segments = array_values(array_filter(explode('/', (string) ($parts['path'] ?? '')), static fn (string $s): bool => $s !== ''));
+        if (count($segments) < 2) {
+            return null;
+        }
+
+        return strtolower($segments[0].'/'.preg_replace('/\.git$/i', '', $segments[1]));
     }
 }

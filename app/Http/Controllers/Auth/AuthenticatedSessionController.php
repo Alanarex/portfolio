@@ -91,6 +91,6 @@ final class AuthenticatedSessionController extends Controller
             'user_id' => $userId,
         ]);
 
-        return redirect()->route('portfolio');
+        return redirect()->route('portfolio.x-default');
     }
 }
