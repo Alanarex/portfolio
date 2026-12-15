@@ -116,7 +116,7 @@ p { max-width: 68ch; margin-block: 0; }
         animation: glitch-body 2.8s steps(1, end) var(--glitch-delay) 2;
     }
 
-    .js:not(.no-loader) .stroke { --glitch-delay: 3.8s; }
+    .js:not(.no-loader) .stroke { --glitch-delay: 1.3s; }
 
     .stroke[data-text]::before,
     .stroke[data-text]::after {

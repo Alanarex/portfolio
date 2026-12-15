@@ -131,6 +131,9 @@ final class PublicPortfolioController extends Controller
         $slugs = array_map(static fn (PublicProjectData $item): string => $item->slug, $this->projects->all($locale));
         $position = array_search($project->slug, $slugs, true);
         $neighbours = $this->projects->all($locale);
+        $canonical = route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug]);
+        $title = __('portfolio.meta.project_title', ['project' => $project->title]);
+        $image = $this->coverImage($locale, $project);
 
         return view('portfolio.projects.show', [
             ...$data,
@@ -139,18 +142,18 @@ final class PublicPortfolioController extends Controller
             'previousProject' => is_int($position) ? ($neighbours[$position - 1] ?? null) : null,
             'nextProject' => is_int($position) ? ($neighbours[$position + 1] ?? null) : null,
             'alternateUrl' => $this->alternateProjectUrl($data['alternateLocale'], $project->slug),
-            // Sans traduction, le sélecteur de langue renvoie vers la liste, mais aucun hreflang ne doit l'annoncer.
-            'translationAvailable' => $this->projects->findBySlug($data['alternateLocale'], $project->slug) !== null,
-            'meta' => $this->meta(
-                title: __('portfolio.meta.project_title', ['project' => $project->title]),
-                description: $project->summary,
-                canonical: route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug]),
-            ),
-            'structuredData' => $this->structuredData($data, route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug]), __('portfolio.meta.project_title', ['project' => $project->title]), [], [
+            'hreflangs' => $this->projectTranslations($project->slug),
+            'meta' => [
+                ...$this->meta(title: $title, description: $project->summary, canonical: $canonical),
+                'type' => 'article',
+                'modified' => $project->updatedAt,
+                'image' => $image,
+            ],
+            'structuredData' => $this->structuredData($data, $canonical, $title, [], [
                 ['name' => __('portfolio.seo.breadcrumb_home'), 'url' => route('portfolio.home', ['locale' => $locale])],
                 ['name' => __('portfolio.nav.projects'), 'url' => route('portfolio.projects.index', ['locale' => $locale])],
-                ['name' => $project->title, 'url' => route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug])],
-            ]),
+                ['name' => $project->title, 'url' => $canonical],
+            ], $this->creativeWork($locale, $project, $canonical, $image)),
         ]);
     }
 
@@ -266,9 +269,10 @@ final class PublicPortfolioController extends Controller
      * } $data
      * @param  list<array{name: string, url: string}>  $navigation
      * @param  list<array{name: string, url: string}>  $breadcrumbs
+     * @param  array<string, mixed>|null  $mainEntity  Sujet principal de la page (étude de cas), relié au WebPage.
      * @return array<string, mixed>
      */
-    private function structuredData(array $data, string $url, string $title, array $navigation = [], array $breadcrumbs = []): array
+    private function structuredData(array $data, string $url, string $title, array $navigation = [], array $breadcrumbs = [], ?array $mainEntity = null): array
     {
         $settings = $data['settings'];
         $root = rtrim(route('portfolio.x-default'), '/').'/';
@@ -298,6 +302,11 @@ final class PublicPortfolioController extends Controller
             'isPartOf' => ['@id' => $root.'#website'],
             'about' => $person,
         ];
+
+        if ($mainEntity !== null) {
+            $graph[1]['mainEntity'] = ['@id' => $mainEntity['@id']];
+            $graph[] = [...$mainEntity, 'author' => $person, 'mainEntityOfPage' => ['@id' => $url.'#webpage']];
+        }
 
         if ($data['profile'] instanceof PublicProfileData) {
             $graph[] = array_filter([
@@ -359,6 +368,81 @@ final class PublicPortfolioController extends Controller
     {
         abort_unless(in_array($locale, ['fr', 'en'], true), 404);
         app()->setLocale($locale);
+    }
+
+    /**
+     * Versions publiées d'une étude de cas, par langue (hreflang). Une seule langue : seule la page courante est
+     * déclarée, car la liste des projets de l'autre langue n'est pas une traduction de la page.
+     *
+     * @return array<string, string>
+     */
+    private function projectTranslations(string $slug): array
+    {
+        $translations = [];
+        foreach (['fr', 'en'] as $locale) {
+            if ($this->projects->findBySlug($locale, $slug) !== null) {
+                $translations[$locale] = route('portfolio.projects.show', compact('locale', 'slug'));
+            }
+        }
+
+        return $translations;
+    }
+
+    /**
+     * Couverture de l'étude de cas pour Open Graph et schema.org ; null : l'image de partage par défaut du site.
+     *
+     * @return array{url: string, width?: int, height?: int, type?: string, alt: string}|null
+     */
+    private function coverImage(string $locale, PublicProjectData $project): ?array
+    {
+        foreach ($project->media as $media) {
+            if (! in_array($media['kind'] ?? null, ['image', 'screenshot', 'poster'], true) || ! is_string($media['delivery_key'] ?? null)) {
+                continue;
+            }
+
+            return array_filter([
+                'url' => route('portfolio.media.show', ['locale' => $locale, 'deliveryKey' => $media['delivery_key']]),
+                'width' => is_int($media['width'] ?? null) ? $media['width'] : null,
+                'height' => is_int($media['height'] ?? null) ? $media['height'] : null,
+                'type' => is_string($media['mime_type'] ?? null) ? $media['mime_type'] : null,
+                'alt' => is_string($media['alt_text'] ?? null) && $media['alt_text'] !== '' ? $media['alt_text'] : $project->title,
+            ], static fn (mixed $value): bool => $value !== null);
+        }
+
+        return null;
+    }
+
+    /**
+     * L'étude de cas comme CreativeWork : titre, résumé, image, technologies et date de dernière modification.
+     *
+     * @param  array{url: string, width?: int, height?: int, type?: string, alt: string}|null  $image
+     * @return array<string, mixed>
+     */
+    private function creativeWork(string $locale, PublicProjectData $project, string $url, ?array $image): array
+    {
+        return array_filter([
+            '@type' => 'CreativeWork',
+            '@id' => $url.'#project',
+            'name' => $project->title,
+            'headline' => $project->title,
+            'description' => $project->summary,
+            'url' => $url,
+            'inLanguage' => $locale,
+            'image' => $image['url'] ?? asset('assets/brand/og-image-1200x630.jpg'),
+            'keywords' => $project->technologies === [] ? null : implode(', ', $project->technologies),
+            'dateCreated' => $this->isoMonth($project->dates['start']),
+            'dateModified' => $project->updatedAt,
+        ], static fn (mixed $value): bool => $value !== null);
+    }
+
+    /** @param  array{year: int|null, month: int|null}  $date */
+    private function isoMonth(array $date): ?string
+    {
+        if ($date['year'] === null) {
+            return null;
+        }
+
+        return $date['month'] === null ? (string) $date['year'] : sprintf('%04d-%02d', $date['year'], $date['month']);
     }
 
     private function alternateProjectUrl(string $locale, string $slug): string

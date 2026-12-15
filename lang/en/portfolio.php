@@ -336,6 +336,7 @@ return [
         'privacy_description' => 'Privacy and public-data controls for Alaa Khalil’s portfolio.',
         'legal_title' => 'Legal notice — Alaa Khalil',
         'legal_description' => 'Publisher, host, personal data and credits for Alaa Khalil’s portfolio.',
+        'og_image_alt' => 'Alaa Khalil, PHP / Laravel developer — alaakhalil.dev portfolio',
     ],
     'http_errors' => [
         'back_home' => 'Back to the portfolio',
