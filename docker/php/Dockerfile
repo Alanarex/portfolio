@@ -22,6 +22,8 @@ RUN apt-get update \
         unzip \
     && apt-get install -y --no-install-recommends --only-upgrade \
         linux-libc-dev libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 \
+        libc-bin libc-dev-bin libc6 libc6-dev \
+        bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 mount util-linux util-linux-extra \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd intl pcntl pdo_pgsql zip \
     && pecl install redis \
