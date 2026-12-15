@@ -371,8 +371,8 @@ final class PublicPortfolioController extends Controller
     }
 
     /**
-     * Versions publiées d'une étude de cas, par langue (hreflang). Une seule langue : aucune annonce hreflang,
-     * car la liste des projets de l'autre langue n'est pas une traduction de la page.
+     * Versions publiées d'une étude de cas, par langue (hreflang). Une seule langue : seule la page courante est
+     * déclarée, car la liste des projets de l'autre langue n'est pas une traduction de la page.
      *
      * @return array<string, string>
      */

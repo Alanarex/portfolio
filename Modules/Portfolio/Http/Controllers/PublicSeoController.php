@@ -79,7 +79,8 @@ final class PublicSeoController extends Controller
     }
 
     /**
-     * Étude de cas : hreflang seulement si elle est publiée dans les deux langues (sinon, aucune traduction à annoncer).
+     * Étude de cas : paire FR/EN si elle est publiée dans les deux langues ; sinon, seule la version existante est
+     * déclarée (avec x-default), comme dans le <head> : aucun hreflang ne pointe vers la liste de l'autre langue.
      *
      * @return array<string, string>
      */
@@ -92,7 +93,7 @@ final class PublicSeoController extends Controller
             }
         }
 
-        return count($alternates) === 2 ? [...$alternates, 'x-default' => $alternates['fr']] : [];
+        return $alternates === [] ? [] : [...$alternates, 'x-default' => $alternates['fr'] ?? $alternates['en']];
     }
 
     /** @param  list<string|null>  $dates  Dates ISO 8601 */

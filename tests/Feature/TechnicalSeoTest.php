@@ -15,14 +15,17 @@ final class TechnicalSeoTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_single_language_case_study_declares_no_hreflang_but_keeps_the_language_switch(): void
+    public function test_a_single_language_case_study_declares_only_itself_but_keeps_the_language_switch(): void
     {
         $this->project('solo-case', ['fr']);
 
         $html = (string) $this->get('/fr/projects/solo-case')->assertOk()->getContent();
+        $head = $this->headOf($html);
+        $self = url('/fr/projects/solo-case');
 
-        self::assertStringNotContainsString('hreflang="en"', $this->headOf($html));
-        self::assertStringNotContainsString('hreflang="x-default"', $html);
+        self::assertStringNotContainsString('hreflang="en"', $head);
+        self::assertStringContainsString('hreflang="fr" href="'.$self.'"', $head);
+        self::assertStringContainsString('hreflang="x-default" href="'.$self.'"', $head);
         self::assertStringNotContainsString('og:locale:alternate', $html);
         // Le sélecteur de langue retombe toujours sur la liste des projets anglais.
         self::assertStringContainsString('class="lang-switch" href="'.url('/en/projects').'"', $html);
@@ -58,7 +61,11 @@ final class TechnicalSeoTest extends TestCase
         self::assertCount(3, $duo->children('http://www.w3.org/1999/xhtml')->link);
 
         $solo = $doc->xpath('//s:url[s:loc="'.url('/fr/projects/solo-case').'"]')[0];
-        self::assertCount(0, $solo->children('http://www.w3.org/1999/xhtml')->link);
+        $soloLinks = [];
+        foreach ($solo->children('http://www.w3.org/1999/xhtml')->link as $link) {
+            $soloLinks[(string) $link->attributes()['hreflang']] = (string) $link->attributes()['href'];
+        }
+        self::assertSame(['fr' => url('/fr/projects/solo-case'), 'x-default' => url('/fr/projects/solo-case')], $soloLinks);
 
         $home = $doc->xpath('//s:url[s:loc="'.url('/fr').'"]')[0];
         $links = [];

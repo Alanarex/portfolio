@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0b090a" media="(prefers-color-scheme: dark)">
     @php
         // Traductions réelles de la page (hreflang). Par défaut, la page existe dans les deux langues ; une étude de cas
-        // publiée dans une seule langue n'en déclare aucune (le lien FR/EN, lui, peut retomber sur la liste des projets).
+        // publiée dans une seule langue ne déclare qu'elle-même (le lien FR/EN, lui, peut retomber sur la liste des projets).
         $hreflangs = $hreflangs ?? [
             $locale => $meta['canonical'],
             $alternateLocale => $alternateUrl,
@@ -68,6 +68,10 @@
             <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $hreflangs[$hreflang] }}">
         @endforeach
         <link rel="alternate" hreflang="x-default" href="{{ $hreflangs['fr'] }}">
+    @else
+        {{-- Page sans traduction : seule la version courante est déclarée (hreflang réciproques uniquement). --}}
+        <link rel="alternate" hreflang="{{ $locale }}" href="{{ $meta['canonical'] }}">
+        <link rel="alternate" hreflang="x-default" href="{{ $meta['canonical'] }}">
     @endif
     <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
