@@ -7,23 +7,50 @@
     <meta name="description" content="{{ $meta['description'] }}">
     <meta name="theme-color" content="#faf6f6" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0b090a" media="(prefers-color-scheme: dark)">
-    <meta property="og:type" content="website">
+    @php
+        // Traductions réelles de la page (hreflang). Par défaut, la page existe dans les deux langues ; une étude de cas
+        // publiée dans une seule langue n'en déclare aucune (le lien FR/EN, lui, peut retomber sur la liste des projets).
+        $hreflangs = $hreflangs ?? [
+            $locale => $meta['canonical'],
+            $alternateLocale => $alternateUrl,
+        ];
+        $ogImage = $meta['image'] ?? [
+            'url' => asset('assets/brand/og-image-1200x630.jpg'),
+            'width' => 1200,
+            'height' => 630,
+            'type' => 'image/jpeg',
+            'alt' => __('portfolio.meta.og_image_alt'),
+        ];
+    @endphp
+    <meta property="og:type" content="{{ $meta['type'] ?? 'website' }}">
     <meta property="og:site_name" content="{{ $settings?->siteName ?? __('portfolio.brand_fallback') }}">
     <meta property="og:locale" content="{{ $locale === 'fr' ? 'fr_FR' : 'en_GB' }}">
-    <meta property="og:locale:alternate" content="{{ $locale === 'fr' ? 'en_GB' : 'fr_FR' }}">
+    @if (isset($hreflangs[$alternateLocale]))
+        <meta property="og:locale:alternate" content="{{ $locale === 'fr' ? 'en_GB' : 'fr_FR' }}">
+    @endif
     <meta property="og:title" content="{{ $meta['title'] }}">
     <meta property="og:description" content="{{ $meta['description'] }}">
     <meta property="og:url" content="{{ $meta['canonical'] }}">
-    <meta property="og:image" content="{{ asset('assets/brand/portrait-hero-640.webp') }}">
-    <meta property="og:image:alt" content="{{ __('portfolio.hero.portrait_alt') }}">
+    <meta property="og:image" content="{{ $ogImage['url'] }}">
+    @isset($ogImage['type'])
+        <meta property="og:image:type" content="{{ $ogImage['type'] }}">
+    @endisset
+    @isset($ogImage['width'], $ogImage['height'])
+        <meta property="og:image:width" content="{{ $ogImage['width'] }}">
+        <meta property="og:image:height" content="{{ $ogImage['height'] }}">
+    @endisset
+    <meta property="og:image:alt" content="{{ $ogImage['alt'] }}">
+    @isset($meta['modified'])
+        <meta property="article:modified_time" content="{{ $meta['modified'] }}">
+    @endisset
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $meta['title'] }}">
     <meta name="twitter:description" content="{{ $meta['description'] }}">
-    <meta name="twitter:image" content="{{ asset('assets/brand/portrait-hero-640.webp') }}">
-    @php
-        $frUrl = $locale === 'fr' ? $meta['canonical'] : $alternateUrl;
-        $enUrl = $locale === 'en' ? $meta['canonical'] : $alternateUrl;
-    @endphp
+    <meta name="twitter:image" content="{{ $ogImage['url'] }}">
+    <meta name="twitter:image:alt" content="{{ $ogImage['alt'] }}">
+    @foreach (\App\Support\FontPreloads::urls() as $font)
+        <link rel="preload" href="{{ $font }}" as="font" type="font/woff2" crossorigin>
+    @endforeach
     {{-- Tab icon follows the browser/OS colour scheme; favicon.ico is the fallback. --}}
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     {{-- Google Search : icône sans media query, taille multiple de 48 px, dans le HTML initial. --}}
@@ -36,9 +63,12 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
     <link rel="canonical" href="{{ $meta['canonical'] }}">
-    <link rel="alternate" hreflang="fr" href="{{ $frUrl }}">
-    <link rel="alternate" hreflang="en" href="{{ $enUrl }}">
-    <link rel="alternate" hreflang="x-default" href="{{ $frUrl }}">
+    @if (count($hreflangs) > 1)
+        @foreach (['fr', 'en'] as $hreflang)
+            <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $hreflangs[$hreflang] }}">
+        @endforeach
+        <link rel="alternate" hreflang="x-default" href="{{ $hreflangs['fr'] }}">
+    @endif
     <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         (function () {

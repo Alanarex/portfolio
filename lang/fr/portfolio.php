@@ -336,6 +336,7 @@ return [
         'privacy_description' => 'Confidentialité et contrôles des données publiques du portfolio d’Alaa Khalil.',
         'legal_title' => 'Mentions légales — Alaa Khalil',
         'legal_description' => 'Éditeur, hébergeur, données personnelles et crédits du portfolio d’Alaa Khalil.',
+        'og_image_alt' => 'Alaa Khalil, développeur PHP / Laravel — portfolio alaakhalil.dev',
     ],
     'http_errors' => [
         'back_home' => 'Retour au portfolio',
