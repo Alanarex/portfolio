@@ -139,6 +139,8 @@ final class PublicPortfolioController extends Controller
             'previousProject' => is_int($position) ? ($neighbours[$position - 1] ?? null) : null,
             'nextProject' => is_int($position) ? ($neighbours[$position + 1] ?? null) : null,
             'alternateUrl' => $this->alternateProjectUrl($data['alternateLocale'], $project->slug),
+            // Sans traduction, le sélecteur de langue renvoie vers la liste, mais aucun hreflang ne doit l'annoncer.
+            'translationAvailable' => $this->projects->findBySlug($data['alternateLocale'], $project->slug) !== null,
             'meta' => $this->meta(
                 title: __('portfolio.meta.project_title', ['project' => $project->title]),
                 description: $project->summary,
