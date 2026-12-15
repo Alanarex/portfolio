@@ -10,10 +10,7 @@ FROM composer:2 AS composer
 FROM php:${PHP_VERSION}-fpm-bookworm AS base
 
 # OPcache is built into PHP since 8.5, so it is not in the extension list.
-# `apt-get upgrade` pulls every Debian security fix published since the base image was built, instead of a
-# hand-kept list of packages that misses each new advisory (and fails the Trivy scan in CI).
 RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends \
         git \
         libicu-dev \
@@ -23,6 +20,10 @@ RUN apt-get update \
         libjpeg62-turbo-dev \
         libwebp-dev \
         unzip \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+        linux-libc-dev libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 \
+        libc6 libc6-dev libc-bin libc-dev-bin \
+        util-linux util-linux-extra mount bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd intl pcntl pdo_pgsql zip \
     && pecl install redis \

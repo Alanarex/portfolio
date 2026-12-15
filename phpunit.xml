@@ -15,7 +15,19 @@
     <source>
         <include>
             <directory>app</directory>
+            <directory>Modules</directory>
         </include>
+        <exclude>
+            <directory>Modules/ActivityLog/Database/Migrations</directory>
+            <directory>Modules/Career/Database/Migrations</directory>
+            <directory>Modules/GitHubActivity/Database/Migrations</directory>
+            <directory>Modules/Posts/Database/Migrations</directory>
+            <directory>Modules/Portfolio3D/Database/Migrations</directory>
+            <directory>Modules/Profile/Database/Migrations</directory>
+            <directory>Modules/Projects/Database/Migrations</directory>
+            <directory>Modules/Settings/Database/Migrations</directory>
+            <directory>Modules/Skills/Database/Migrations</directory>
+        </exclude>
     </source>
     <!--
         Forced, as both env and server variables (Laravel reads $_SERVER first), so the suite always runs in memory, even inside the dev container, whose environment points at the

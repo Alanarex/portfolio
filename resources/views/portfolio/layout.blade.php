@@ -10,7 +10,9 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ $settings?->siteName ?? __('portfolio.brand_fallback') }}">
     <meta property="og:locale" content="{{ $locale === 'fr' ? 'fr_FR' : 'en_GB' }}">
-    <meta property="og:locale:alternate" content="{{ $locale === 'fr' ? 'en_GB' : 'fr_FR' }}">
+    @if ($translationAvailable ?? true)
+        <meta property="og:locale:alternate" content="{{ $locale === 'fr' ? 'en_GB' : 'fr_FR' }}">
+    @endif
     <meta property="og:title" content="{{ $meta['title'] }}">
     <meta property="og:description" content="{{ $meta['description'] }}">
     <meta property="og:url" content="{{ $meta['canonical'] }}">
@@ -36,9 +38,15 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
     <link rel="canonical" href="{{ $meta['canonical'] }}">
-    <link rel="alternate" hreflang="fr" href="{{ $frUrl }}">
-    <link rel="alternate" hreflang="en" href="{{ $enUrl }}">
-    <link rel="alternate" hreflang="x-default" href="{{ $frUrl }}">
+    @if ($translationAvailable ?? true)
+        <link rel="alternate" hreflang="fr" href="{{ $frUrl }}">
+        <link rel="alternate" hreflang="en" href="{{ $enUrl }}">
+        <link rel="alternate" hreflang="x-default" href="{{ $frUrl }}">
+    @else
+        {{-- Page sans traduction : seule la version courante est déclarée (hreflang réciproques uniquement). --}}
+        <link rel="alternate" hreflang="{{ $locale }}" href="{{ $meta['canonical'] }}">
+        <link rel="alternate" hreflang="x-default" href="{{ $meta['canonical'] }}">
+    @endif
     <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         (function () {

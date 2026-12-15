@@ -18,6 +18,7 @@ use Modules\Projects\Contracts\PublicProjectReader;
 use Modules\Projects\Infrastructure\LocalMediaStorage;
 use Modules\Projects\Models\MediaAsset;
 use Modules\Projects\Models\Project;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -228,6 +229,7 @@ final class ProjectsMediaCmsTest extends TestCase
         self::assertSame('Projet mis à jour', $reader->findBySlug('fr', 'second-project')?->title);
     }
 
+    #[RequiresPhpExtension('gd')]
     public function test_media_uploads_enforce_content_extension_size_authorization_and_public_metadata(): void
     {
         Storage::fake('local');
@@ -323,6 +325,7 @@ final class ProjectsMediaCmsTest extends TestCase
         $this->assertDatabaseCount('media_assets', 0);
     }
 
+    #[RequiresPhpExtension('gd')]
     public function test_storage_deletion_failures_remain_private_and_can_be_retried(): void
     {
         Storage::fake('local');
@@ -399,6 +402,7 @@ final class ProjectsMediaCmsTest extends TestCase
         Storage::disk('local')->assertMissing($projectAsset->path);
     }
 
+    #[RequiresPhpExtension('gd')]
     public function test_project_deletion_cascades_media_and_removes_private_files(): void
     {
         Storage::fake('local');
