@@ -81,6 +81,9 @@ npm run build
 npm run test:e2e
 ```
 
+The PHP tests always run on in-memory SQLite (forced in `phpunit.xml`), so they are safe inside the dev container and
+never touch the development database. CI runs them against PostgreSQL and Redis with `phpunit.ci.xml`.
+
 The browser tests need a running application with test data. See [the CI workflow](.github/workflows/ci.yml) for the exact setup.
 
 ## Deployment

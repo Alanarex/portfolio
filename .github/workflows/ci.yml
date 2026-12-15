@@ -67,7 +67,7 @@ jobs:
       - run: php artisan migrate --force
       - run: php artisan migrate:rollback --force
       - run: php artisan migrate --force
-      - run: php artisan test
+      - run: php artisan test --configuration=phpunit.ci.xml
       - run: vendor/bin/pint --test
       - run: composer analyse
       - name: Composer security audit
