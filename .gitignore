@@ -30,7 +30,6 @@ Thumbs.db
 # Local assistant tooling and instructions
 .claude/
 .claude*
-CLAUDE.md
 CLAUDE.local.md
 .codex/
 .agents/
