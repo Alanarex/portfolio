@@ -2,7 +2,8 @@
 <!--
     CI only: same suites as phpunit.xml, but the values below are defaults, not forced, so the CI job's
     environment (PostgreSQL, Redis) wins. Keep the testsuites and source in step with phpunit.xml.
-    Selected in .github/workflows/ci.yml with the configuration option of php artisan test.
+    Selected in .github/workflows/ci.yml by calling vendor/bin/phpunit with its configuration option
+    (not php artisan test, which always adds phpunit.xml as a second configuration).
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
