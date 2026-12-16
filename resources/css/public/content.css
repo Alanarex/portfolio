@@ -167,6 +167,17 @@
 
 .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: var(--space-5); margin-top: var(--space-7); }
 .project-card { position: relative; display: flex; flex-direction: column; gap: var(--space-3); }
+
+/* Arrivée en cascade des cartes, de la première à la dernière (délai plafonné : les cartes lointaines sont prêtes
+   avant qu'on y arrive). « backwards » seulement : une fois finie, l'animation ne fige pas le survol (translateY). */
+@media (prefers-reduced-motion: no-preference) {
+    .project-grid > .project-card { animation: card-in 650ms var(--ease) calc(180ms + min(var(--i, 0), 8) * 90ms) backwards; }
+}
+
+@keyframes card-in {
+    from { opacity: 0; translate: 0 1.5rem; }
+}
+
 .project-card__cover { overflow: hidden; margin: calc(var(--space-5) * -1) calc(var(--space-5) * -1) var(--space-2); border-radius: var(--radius-md) var(--radius-md) 0 0; }
 .project-card__cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .project-card__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
