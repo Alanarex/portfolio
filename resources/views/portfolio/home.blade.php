@@ -449,7 +449,6 @@
                                     <tbody>@foreach ($grid->months as $row)<tr><th scope="row">{{ Carbon::parse($row['month'].'-01')->locale(app()->getLocale())->isoFormat('MMMM YYYY') }}</th><td>{{ $row['count'] }}</td></tr>@endforeach</tbody>
                                 </table>
                             </details>
-                            <p class="hint">{{ __('portfolio.activity.grid.note') }}</p>
                         </figure>
                     @endif
                     <div class="activity">
