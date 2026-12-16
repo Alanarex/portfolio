@@ -8,13 +8,23 @@
     <meta name="theme-color" content="#faf6f6" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0b090a" media="(prefers-color-scheme: dark)">
     @php
-        // Image de partage : visuel du projet si disponible, sinon le portrait (vertical 640×800 → carte « summary »).
-        $shareImage = $ogImage ?? [
-            'url' => asset('assets/brand/portrait-hero-640.webp'),
-            'width' => 640,
-            'height' => 800,
-            'alt' => __('portfolio.hero.portrait_alt'),
-        ];
+        // Image de partage : visuel du projet si disponible, sinon l'image 1200×630 du site si elle est déployée,
+        // sinon le portrait (vertical 640×800 → carte « summary »).
+        $shareImage = $ogImage ?? (is_file(public_path('assets/brand/og-image-1200x630.jpg'))
+            ? [
+                'url' => asset('assets/brand/og-image-1200x630.jpg'),
+                'width' => 1200,
+                'height' => 630,
+                'alt' => __('portfolio.meta.home_title'),
+                'type' => 'image/jpeg',
+            ]
+            : [
+                'url' => asset('assets/brand/portrait-hero-640.webp'),
+                'width' => 640,
+                'height' => 800,
+                'alt' => __('portfolio.hero.portrait_alt'),
+                'type' => 'image/webp',
+            ]);
         $shareImageSized = $shareImage['width'] !== null && $shareImage['height'] !== null;
         $largeCard = $shareImageSized && $shareImage['width'] > $shareImage['height'];
     @endphp
@@ -37,6 +47,9 @@
     <meta property="og:image:width" content="{{ $shareImage['width'] }}">
     <meta property="og:image:height" content="{{ $shareImage['height'] }}">
     @endif
+    @isset($shareImage['type'])
+    <meta property="og:image:type" content="{{ $shareImage['type'] }}">
+    @endisset
     <meta property="og:image:alt" content="{{ $shareImage['alt'] }}">
     <meta name="twitter:card" content="{{ $largeCard ? 'summary_large_image' : 'summary' }}">
     <meta name="twitter:title" content="{{ $meta['title'] }}">
@@ -91,6 +104,15 @@
             }
         })();
     </script>
+    {{-- Polices des titres (au-dessus de la ligne de flottaison) : fichiers versionnés lus dans le manifeste Vite. --}}
+    @foreach (['400', '700'] as $fontWeight)
+        @php
+            $fontUrl = \Illuminate\Support\Facades\Vite::asset("node_modules/@fontsource/orbitron/files/orbitron-latin-{$fontWeight}-normal.woff2");
+        @endphp
+        @if ($fontUrl !== '')
+    <link rel="preload" href="{{ $fontUrl }}" as="font" type="font/woff2" crossorigin>
+        @endif
+    @endforeach
     @vite(['resources/css/public.css', 'resources/js/public.ts'])
 </head>
 @php
