@@ -115,7 +115,7 @@
     border-radius: var(--radius-sm);
     color: var(--color-text);
     background: var(--color-surface);
-    box-shadow: inset 0 0 0 1.5px var(--color-border);
+    box-shadow: inset 0 0 0 1.5px var(--color-input-border);
     outline: 0;
     transition: box-shadow var(--transition-fast), background var(--transition-fast);
 }

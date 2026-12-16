@@ -2,7 +2,8 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+/* Le header collant ne doit pas masquer l’élément focalisé (WCAG 2.4.11). */
+html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
 
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 

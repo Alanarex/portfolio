@@ -554,7 +554,7 @@
                     @endif
                 </div>
                 <div class="room__canvas" data-room-canvas></div>
-                <div class="room__bubble" data-room-bubble role="status" aria-live="polite" hidden><span data-room-bubble-text></span><button type="button" aria-label="{{ __('portfolio.room.close') }}">×</button></div>
+                <div class="room__bubble" data-room-bubble hidden><span data-room-bubble-text role="status"></span><button type="button" aria-label="{{ __('portfolio.room.close') }}">×</button></div>
                 <div class="room__controls" data-room-controls hidden>
                     <button class="button button--ghost" type="button" data-room-greet>{{ __('portfolio.room.greet') }}</button>
                     <button class="button button--ghost" type="button" data-room-enter>{{ __('portfolio.room.enter') }}</button>
