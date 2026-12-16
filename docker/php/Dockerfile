@@ -75,6 +75,7 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-int
 
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/portfolio.ini
 COPY docker/php/php-production.ini /usr/local/etc/php/conf.d/zz-production.ini
+COPY docker/php/php-fpm-production.conf /usr/local/etc/php-fpm.d/zz-portfolio.conf
 
 USER www-data
 EXPOSE 9000
