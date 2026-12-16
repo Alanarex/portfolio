@@ -149,6 +149,8 @@ final class DatabasePublicProjectReader implements PublicProjectReader
                 ], static fn (mixed $value): bool => $value !== null);
             })->all(),
             skillKeys: $project->skills->pluck('skill_key')->sort()->values()->all(),
+            seoTitle: $translation->seo_title,
+            seoDescription: $translation->seo_description,
         );
     }
 

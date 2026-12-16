@@ -154,8 +154,9 @@ final class PublicPortfolioController extends Controller
                 route('portfolio.projects.index', ['locale' => $alternateLocale]),
             ),
             'meta' => $this->meta(
-                title: __('portfolio.meta.project_title', ['project' => $project->title]),
-                description: $this->description($project->summary, __('portfolio.meta.projects_description')),
+                title: $project->seoTitle ?? __('portfolio.meta.project_title', ['project' => $project->title]),
+                // Description SEO saisie dans l'admin, sinon le résumé du projet, sinon le texte par défaut.
+                description: $this->description($project->seoDescription, $this->description($project->summary, __('portfolio.meta.projects_description'))),
                 canonical: $url,
             ),
             'ogType' => 'article',

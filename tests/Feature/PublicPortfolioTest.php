@@ -191,6 +191,33 @@ final class PublicPortfolioTest extends TestCase
             ->assertDontSee('og:locale:alternate', false);
     }
 
+    public function test_project_page_uses_the_seo_title_and_description_entered_in_the_admin(): void
+    {
+        $tuned = $this->storedProject('seo-tuned-project', 'published', ['fr']);
+        $tuned->translations()->where('locale', 'fr')->update([
+            'seo_title' => 'Refonte Laravel du back-office — Alaa Khalil',
+            'seo_description' => 'Migration d’un back-office métier vers Laravel 12 : API REST, tests automatisés et déploiement continu, livrés en trois mois.',
+        ]);
+        $this->storedProject('plain-project', 'published', ['fr']);
+        Cache::clear();
+        $this->bindSupportingReaders();
+        $this->app->instance(PublicProjectReader::class, new DatabasePublicProjectReader);
+
+        // Deux passages : le second lit l'entrée de cache, qui doit conserver les champs SEO.
+        foreach ([1, 2] as $pass) {
+            $this->get('/fr/projects/seo-tuned-project')
+                ->assertOk()
+                ->assertSee('<title>Refonte Laravel du back-office — Alaa Khalil</title>', false)
+                ->assertSee('content="Migration d’un back-office métier vers Laravel 12', false);
+        }
+
+        // Sans champs SEO : titre par défaut ; résumé trop court (< 50 car.) → description générique.
+        $this->get('/fr/projects/plain-project')
+            ->assertOk()
+            ->assertSee('<title>plain-project — Étude de cas | Alaa Khalil</title>', false)
+            ->assertSee('<meta name="description" content="'.e(__('portfolio.meta.projects_description', [], 'fr')).'">', false);
+    }
+
     public function test_media_delivery_rechecks_project_publication_locale_and_asset_visibility(): void
     {
         Storage::fake('local');
