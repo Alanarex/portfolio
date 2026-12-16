@@ -77,18 +77,28 @@ const opens = (page: Page): Promise<{ index: number; drift: number }[]> =>
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     test(`toucher une étape ne fait pas sauter la page (${reducedMotion})`, async ({ page }) => {
         await prepare(page, reducedMotion);
-        // Une étape fermée visible à l'écran (la première trouvée sous l'étape ouverte, sinon au-dessus).
-        const index = await page.evaluate(() => {
+        // Une étape fermée visible à l'écran. Le défilement peut en avoir ouvert plusieurs : si aucune étape fermée
+        // n'est visible, on referme d'abord une étape ouverte visible, puis on mesure sa réouverture.
+        const pick = await page.evaluate(() => {
             const panels = [...document.querySelectorAll<HTMLElement>('[data-map-panel]')];
-            const open = panels.findIndex((panel) => panel.classList.contains('is-open'));
-            const visible = (panel: HTMLElement): boolean => panel.getBoundingClientRect().top > 70 && panel.getBoundingClientRect().bottom < innerHeight - 20;
-            const below = panels.findIndex((panel, position) => position > open && visible(panel));
-            return below >= 0 ? below : panels.findIndex((panel, position) => position < open && visible(panel));
+            const visible = (panel: HTMLElement): boolean => panel.getBoundingClientRect().top > 70 && panel.getBoundingClientRect().top < innerHeight - 120;
+            const closed = panels.findIndex((panel) => !panel.classList.contains('is-open') && visible(panel));
+            return closed >= 0 ? { index: closed, open: false } : { index: panels.findIndex(visible), open: true };
         });
+        const index = pick.index;
         expect(index).toBeGreaterThanOrEqual(0);
 
         // locator.tap() attend que le bouton soit stable et visible avant de toucher : plus fiable qu'un tap par coordonnées calculées avant.
         const toggle = page.locator('[data-map-toggle]').nth(index);
+        if (pick.open) {
+            const openBox = await toggle.boundingBox();
+            await toggle.tap({ position: { x: 24, y: Math.round((openBox?.height ?? 0) / 2) } });
+            await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+            await page.waitForTimeout(800);
+            await page.evaluate(() => {
+                (window as unknown as { __opens: unknown[] }).__opens.length = 0;
+            });
+        }
         const box = await toggle.boundingBox();
         expect(box).not.toBeNull();
         await toggle.tap({ position: { x: 24, y: Math.round((box?.height ?? 0) / 2) } });

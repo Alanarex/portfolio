@@ -483,7 +483,7 @@ const materialName = (mesh: THREE.Mesh): string => (mesh.material as THREE.Mater
  * On repère les roues avec les pneus, puis on déplace les triangles qui leur appartiennent
  * dans un pivot par roue, afin de pouvoir les faire tourner.
  */
-const splitWheels = (holder: THREE.Group): Wheel[] => {
+const splitWheels = async (holder: THREE.Group): Promise<Wheel[]> => {
     holder.updateMatrixWorld(true);
     const inverse = new THREE.Matrix4().copy(holder.matrixWorld).invert();
     const meshes = meshesOf(holder);
@@ -515,6 +515,13 @@ const splitWheels = (holder: THREE.Group): Wheel[] => {
         return { box, center, pivot, radius: (box.max.y - box.min.y) / 2, buckets: new Map<THREE.Material, TriangleBucket>() };
     });
 
+    // Zone qui englobe toutes les roues : la plupart des triangles (carrosserie, habitacle) sont écartés sans calcul.
+    const reach = new THREE.Box3();
+    wheels.forEach((wheel) => reach.union(wheel.box));
+    reach.expandByScalar(Math.max(...wheels.map((wheel) => wheel.radius * 0.03), 0) + 0.03);
+    // Travail découpé en tranches d'environ 8 ms : le défilement reste fluide pendant la préparation de la voiture.
+    let sliceStart = performance.now();
+
     const a = new THREE.Vector3();
     const b = new THREE.Vector3();
     const c = new THREE.Vector3();
@@ -539,6 +546,10 @@ const splitWheels = (holder: THREE.Group): Wheel[] => {
         let moved = false;
 
         for (let t = 0; t < index.count; t += 3) {
+            if (t % 3000 === 0 && performance.now() - sliceStart > 8) {
+                await yieldToMain();
+                sliceStart = performance.now();
+            }
             const i0 = index.getX(t);
             const i1 = index.getX(t + 1);
             const i2 = index.getX(t + 2);
@@ -546,6 +557,11 @@ const splitWheels = (holder: THREE.Group): Wheel[] => {
             b.fromBufferAttribute(positions, i1).applyMatrix4(matrix);
             c.fromBufferAttribute(positions, i2).applyMatrix4(matrix);
             centroid.copy(a).add(b).add(c).divideScalar(3);
+
+            if (!reach.containsPoint(centroid)) {
+                kept.push(i0, i1, i2);
+                continue;
+            }
 
             const wheel = wheels.find(
                 (candidate) =>
@@ -638,6 +654,8 @@ const findLamps = (holder: THREE.Group, material: string, endZ: number, minOffse
 /** Charge la voiture : longueur sur Z, avant vers -Z, roues posées à y = 0. */
 const loadCar = async (preloaded?: ArrayBuffer): Promise<CarRig> => {
     const loader = new GLTFLoader();
+    // Décompression meshopt dans des workers : le thread principal reste libre pendant que la voiture se prépare.
+    MeshoptDecoder.useWorkers(2);
     loader.setMeshoptDecoder(MeshoptDecoder);
     const gltf = preloaded ? await loader.parseAsync(preloaded, '/models/') : await loader.loadAsync(MODEL_URL);
     const model = gltf.scene;
@@ -667,7 +685,7 @@ const loadCar = async (preloaded?: ArrayBuffer): Promise<CarRig> => {
 
     const holder = new THREE.Group();
     holder.add(wrapper);
-    const wheels = splitWheels(holder);
+    const wheels = await splitWheels(holder);
     return { holder, wheels, tailLights: findLamps(holder, 'r_lights', CAR_LENGTH / 2, 0.55), headLights: findLamps(holder, 'lights', -CAR_LENGTH / 2, 0.5) };
 };
 
@@ -1074,8 +1092,14 @@ export const mountThreePreview = async (container: HTMLElement, model?: ArrayBuf
     };
 
     const anisotropy = renderer.capabilities.getMaxAnisotropy();
+    // Une texture de panneau à la fois, en rendant la main entre deux : le dessin des canevas ne fige pas la page.
+    const signTextures: ReturnType<typeof makeSignTexture>[] = [];
+    for (const card of cards) {
+        signTextures.push(makeSignTexture(card, fonts, anisotropy));
+        await yieldToMain();
+    }
     const signs = cards.map((card, index) => {
-        const sign = makeSign(makeSignTexture(card, fonts, anisotropy), glowTexture);
+        const sign = makeSign(signTextures[index] ?? makeSignTexture(card, fonts, anisotropy), glowTexture);
         const u = U_START + ((carStops[index] ?? 0.5) + 0.014) * U_SPAN;
         const point = curve.getPointAt(u);
         const heading = curve.getTangentAt(u);
@@ -1702,6 +1726,26 @@ export const mountThreePreview = async (container: HTMLElement, model?: ArrayBuf
     });
     resizeObserver.observe(canvasHost);
     resize();
+    // Textures envoyées au GPU par petits lots avant le premier rendu, qui sinon les téléverse toutes d'un coup.
+    const textures = new Set<THREE.Texture>();
+    scene.traverse((object) => {
+        const material = (object as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+        for (const item of Array.isArray(material) ? material : material ? [material] : []) {
+            for (const value of Object.values(item)) {
+                if (value instanceof THREE.Texture) {
+                    textures.add(value);
+                }
+            }
+        }
+    });
+    let uploaded = 0;
+    for (const texture of textures) {
+        renderer.initTexture(texture);
+        uploaded += 1;
+        if (uploaded % 3 === 0) {
+            await yieldToMain();
+        }
+    }
     // Shaders compilés en tâche de fond (KHR_parallel_shader_compile) : le premier rendu ne fige plus la page.
     await renderer.compileAsync(scene, camera).catch(() => undefined);
     mounted = true;

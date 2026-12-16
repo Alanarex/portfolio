@@ -97,16 +97,25 @@ if (skillmap && mapPath) {
         list.style.setProperty('--route-fill', `${Math.max(reach - node, 0)}px`);
         panels.forEach((panel) => panel.classList.toggle('is-done', panel.offsetTop + node <= reach + 1));
 
-        // Quand un point s'allume (ou s'éteint en remontant), sa carte s'ouvre et les autres se referment.
-        // Pendant l'animation on ne relance rien : la géométrie bouge, ce qui ne doit pas déclencher une nouvelle ouverture.
+        // Quand la route atteint un point en descendant, sa carte se déplie vers le bas. Les cartes déjà lues restent
+        // ouvertes : rien ne se replie au-dessus, la page ne bouge pas sous le doigt et aucune correction de défilement
+        // ne vient casser l'inertie du geste (c'était la cause des à-coups sur téléphone). En remontant, rien ne change.
         const doneIndex = panels.reduce((best, panel, index) => (panel.classList.contains('is-done') ? index : best), -1);
         if (doneIndex === lastDone) {
             return;
         }
+        const reached = doneIndex > lastDone;
         lastDone = doneIndex;
-        if (!settling && !reduced && doneIndex >= 0 && doneIndex !== opened) {
-            openPanel(doneIndex);
+        if (!settling && !reduced && reached && doneIndex >= 0 && !panels[doneIndex]?.classList.contains('is-open')) {
+            revealPanel(doneIndex);
         }
+    };
+
+    // Déplie une carte sans refermer les autres (ouverture au défilement).
+    const revealPanel = (index: number): void => {
+        opened = index;
+        panels[index]?.classList.add('is-open');
+        toggles[index]?.setAttribute('aria-expanded', 'true');
     };
 
     // Ouvre une carte sans que la page saute : le bord haut de la carte courante reste fixe à l'écran pendant toute
@@ -114,8 +123,21 @@ if (skillmap && mapPath) {
     // Même avec « réduire les animations », la mise en page se met à jour une image plus tard : on garde la main quelques images.
     const SETTLE_MS = 450;
     const SETTLE_REDUCED_MS = 120;
-    const openPanel = (index: number): void => {
-        const anchor = panels[index >= 0 ? index : opened];
+    const openPanel = (index: number): void => settle(index >= 0 ? index : opened, () => setOpened(index));
+
+    // Referme une seule carte (les autres, ouvertes au défilement, restent dépliées).
+    const closePanel = (index: number): void =>
+        settle(index, () => {
+            panels[index]?.classList.remove('is-open');
+            toggles[index]?.setAttribute('aria-expanded', 'false');
+            if (opened === index) {
+                opened = -1;
+            }
+            fillRoute();
+        });
+
+    const settle = (anchorIndex: number, change: () => void): void => {
+        const anchor = panels[anchorIndex];
         const reference = anchor?.getBoundingClientRect().top ?? 0;
         const hold = (): void => {
             const shift = (anchor?.getBoundingClientRect().top ?? 0) - reference;
@@ -124,7 +146,7 @@ if (skillmap && mapPath) {
             }
         };
         settling = true;
-        setOpened(index);
+        change();
         hold();
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const started = performance.now();
@@ -191,7 +213,11 @@ if (skillmap && mapPath) {
         if (!mobile.matches || index < 0) {
             return;
         }
-        openPanel(index === opened ? -1 : index);
+        if (panels[index]?.classList.contains('is-open')) {
+            closePanel(index);
+        } else {
+            openPanel(index);
+        }
     });
 
     if (list && 'ResizeObserver' in window) {
