@@ -631,7 +631,7 @@
                 <p class="alert alert--success" role="status">{{ session('contact_success') }}</p>
             @endif
             @if ($settings?->contactFormEnabled)
-                <form class="contact-form" method="post" novalidate data-contact-form data-msg-name="{{ __('portfolio.contact.errors.name_required') }}" data-msg-email-required="{{ __('portfolio.contact.errors.email_required') }}" data-msg-email-invalid="{{ __('portfolio.contact.errors.email_invalid') }}" data-msg-message="{{ __('portfolio.contact.errors.message_required') }}" data-msg-message-min="{{ __('portfolio.contact.errors.message_min', ['min' => 10]) }}" action="{{ route('portfolio.contact.submit', ['locale' => $locale]) }}">
+                <form class="contact-form" method="post" novalidate data-contact-form data-msg-name="{{ __('portfolio.contact.errors.name_required') }}" data-msg-email-required="{{ __('portfolio.contact.errors.email_required') }}" data-msg-email-invalid="{{ __('portfolio.contact.errors.email_invalid') }}" data-msg-message="{{ __('portfolio.contact.errors.message_required') }}" data-msg-message-min="{{ __('portfolio.contact.errors.message_min', ['min' => 10]) }}" data-msg-sending="{{ __('portfolio.contact.sending') }}" data-msg-failed="{{ __('portfolio.contact.send_failed') }}" data-msg-throttled="{{ __('portfolio.contact.throttled') }}" action="{{ route('portfolio.contact.submit', ['locale' => $locale]) }}">
                     @csrf
                     <div class="field @error('name') field--error @enderror">
                         <input class="field__input" id="contact-name" name="name" aria-required="true" value="{{ old('name') }}" placeholder=" " required maxlength="120" autocomplete="name" @error('name') aria-invalid="true" aria-describedby="contact-name-error" @enderror>
@@ -661,9 +661,24 @@
                         <input id="contact-website" name="website" tabindex="-1" autocomplete="off">
                     </div>
                     <p class="hint contact-form__required">{{ __('portfolio.contact.required_note') }}</p>
-                    <button class="button" type="submit"><span>{{ __('portfolio.contact.submit') }}</span><span class="button__arrow" aria-hidden="true">→</span></button>
+                    <p class="error contact-form__failure" role="alert" data-contact-failure hidden></p>
+                    <button class="button" type="submit" data-contact-submit><span data-contact-submit-label>{{ __('portfolio.contact.submit') }}</span><span class="button__arrow" aria-hidden="true">→</span></button>
                     <p class="hint">{{ __('portfolio.contact.privacy') }}</p>
                 </form>
+                <div class="contact-sent" data-contact-sent hidden tabindex="-1" role="status" aria-live="polite">
+                    <p class="contact-sent__title"><span class="contact-sent__check" aria-hidden="true">✓</span>{{ __('portfolio.contact.success_title') }}</p>
+                    <p class="contact-sent__lead">{{ __('portfolio.contact.success') }}</p>
+                    <figure class="contact-sent__recap">
+                        <figcaption class="mono">{{ __('portfolio.contact.sent_recap') }}</figcaption>
+                        <dl>
+                            <dt>{{ __('portfolio.contact.name') }}</dt><dd data-sent-field="name"></dd>
+                            <dt>{{ __('portfolio.contact.email') }}</dt><dd data-sent-field="email"></dd>
+                            <dt data-sent-subject-label>{{ __('portfolio.contact.subject') }}</dt><dd data-sent-field="subject"></dd>
+                        </dl>
+                        <blockquote class="contact-sent__message" data-sent-field="message"></blockquote>
+                    </figure>
+                    <button type="button" class="button button--ghost" data-contact-again><span>{{ __('portfolio.contact.send_another') }}</span></button>
+                </div>
             @else
                 <p class="state">{{ __('portfolio.empty.contact') }}</p>
             @endif

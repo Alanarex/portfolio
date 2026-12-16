@@ -1,0 +1,107 @@
+/* Envoi du formulaire de contact sans rechargement (resources/js/public/contact-form.ts) */
+.contact-form[hidden],
+.contact-sent[hidden] { display: none; }
+
+.contact-form.is-leaving,
+.contact-sent.is-leaving {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    transition: opacity 260ms var(--ease), transform 260ms var(--ease);
+}
+
+.contact-form.is-entering,
+.contact-sent.is-entering { animation: contact-in 480ms var(--ease) both; }
+
+@keyframes contact-in {
+    from { opacity: 0; transform: translateY(0.75rem); }
+    to { opacity: 1; transform: none; }
+}
+
+.contact-form [data-contact-submit].is-loading { cursor: progress; opacity: 0.75; }
+
+.contact-form [data-contact-submit].is-loading .button__arrow { animation: contact-pulse 900ms ease-in-out infinite; }
+
+@keyframes contact-pulse {
+    50% { opacity: 0.25; transform: translateX(0.25rem); }
+}
+
+.contact-form__failure:not([hidden]) { margin-block: var(--space-3) 0; }
+
+.contact-sent {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border-radius: var(--radius-sm);
+    background: var(--color-success-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-success) 35%, transparent);
+}
+
+.contact-sent:focus { outline: none; }
+
+.contact-sent:focus-visible { outline: 2px solid var(--color-success); outline-offset: 3px; }
+
+.contact-sent__title {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    margin: 0;
+    color: var(--color-success);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.contact-sent__check {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: var(--color-surface);
+    background: var(--color-success);
+}
+
+.contact-sent.is-entering .contact-sent__check { animation: contact-pop 520ms 180ms var(--ease) both; }
+
+@keyframes contact-pop {
+    0% { transform: scale(0.3); opacity: 0; }
+    70% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+.contact-sent__lead { margin: 0; }
+
+.contact-sent__recap {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.contact-sent__recap figcaption { font-size: 0.8rem; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.08em; }
+
+.contact-sent__recap dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: 0; }
+
+.contact-sent__recap dt { opacity: 0.7; }
+
+.contact-sent__recap dd { margin: 0; overflow-wrap: anywhere; }
+
+.contact-sent__message {
+    margin: 0;
+    padding-inline-start: var(--space-4);
+    border-inline-start: 2px solid var(--color-success);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.contact-sent [data-contact-again] { justify-self: start; }
+
+@media (prefers-reduced-motion: reduce) {
+    .contact-form.is-entering,
+    .contact-sent.is-entering,
+    .contact-sent.is-entering .contact-sent__check,
+    .contact-form [data-contact-submit].is-loading .button__arrow { animation: none; }
+}

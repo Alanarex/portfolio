@@ -43,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // No-op until SENTRY_LARAVEL_DSN is set in the server .env.
         Integration::handles($exceptions);
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*'),
+            // The contact form is sent through fetch: its validation and throttle errors come back as JSON.
+            fn (Request $request) => $request->is('api/*') || ($request->is('fr/contact', 'en/contact') && $request->expectsJson()),
         );
     })->create();
