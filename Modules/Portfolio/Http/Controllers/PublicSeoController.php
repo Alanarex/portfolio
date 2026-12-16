@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Modules\Portfolio\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Support\PreferredLocale;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
+use Modules\Portfolio\Support\Hreflang;
 use Modules\Projects\Contracts\PublicProjectReader;
+use Modules\Projects\Data\PublicProjectData;
 
 final class PublicSeoController extends Controller
 {
@@ -14,31 +18,28 @@ final class PublicSeoController extends Controller
 
     public function sitemap(): Response
     {
+        // Une lecture par langue : les langues d'un projet se déduisent des listes, sans findBySlug par projet.
+        $slugsByLocale = [];
+        foreach (PreferredLocale::SUPPORTED as $locale) {
+            $slugsByLocale[$locale] = array_map(static fn (PublicProjectData $project): string => $project->slug, $this->projects->all($locale));
+        }
+
         $urls = [];
-        foreach (['fr', 'en'] as $locale) {
-            $urls[] = [
-                'location' => route('portfolio.home', ['locale' => $locale]),
-                'alternates' => $this->alternates('portfolio.home'),
-            ];
-            $urls[] = [
-                'location' => route('portfolio.projects.index', ['locale' => $locale]),
-                'alternates' => $this->alternates('portfolio.projects.index'),
-            ];
-
-            $urls[] = [
-                'location' => route('portfolio.legal', ['locale' => $locale]),
-                'alternates' => $this->alternates('portfolio.legal'),
-            ];
-
-            $urls[] = [
-                'location' => route('portfolio.privacy', ['locale' => $locale]),
-                'alternates' => $this->alternates('portfolio.privacy'),
-            ];
-
-            foreach ($this->projects->all($locale) as $project) {
+        foreach (PreferredLocale::SUPPORTED as $locale) {
+            foreach (['portfolio.home', 'portfolio.projects.index', 'portfolio.legal', 'portfolio.privacy'] as $routeName) {
                 $urls[] = [
-                    'location' => route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug]),
-                    'alternates' => $this->projectAlternates($project->slug),
+                    'location' => route($routeName, ['locale' => $locale]),
+                    'alternates' => Hreflang::forRoute($routeName),
+                ];
+            }
+
+            foreach ($slugsByLocale[$locale] as $slug) {
+                $urls[] = [
+                    'location' => route('portfolio.projects.show', ['locale' => $locale, 'slug' => $slug]),
+                    'alternates' => Hreflang::forRoute('portfolio.projects.show', ['slug' => $slug], array_keys(array_filter(
+                        $slugsByLocale,
+                        static fn (array $slugs): bool => in_array($slug, $slugs, true),
+                    ))),
                 ];
             }
         }
@@ -95,7 +96,7 @@ final class PublicSeoController extends Controller
             $lines[] = '- ['.__('portfolio.meta.home_title', [], $locale).']('.route('portfolio.home', ['locale' => $locale]).')';
             $lines[] = '- ['.__('portfolio.nav.projects', [], $locale).']('.route('portfolio.projects.index', ['locale' => $locale]).')';
             foreach ($this->projects->all($locale) as $project) {
-                $summary = trim(preg_replace('/\s+/', ' ', $project->summary) ?? '');
+                $summary = Str::squish($project->summary);
                 $stack = $project->technologies === [] ? '' : ' ('.implode(', ', $project->technologies).')';
                 $lines[] = '- ['.$project->title.']('.route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug]).'): '.$summary.$stack;
             }
@@ -106,33 +107,5 @@ final class PublicSeoController extends Controller
             'Content-Type' => 'text/markdown; charset=UTF-8',
             'Cache-Control' => 'public, max-age=3600',
         ]);
-    }
-
-    /** @return array<string, string> */
-    private function alternates(string $routeName): array
-    {
-        // Français = x-default, comme le hreflang des pages.
-        return [
-            'fr' => route($routeName, ['locale' => 'fr']),
-            'en' => route($routeName, ['locale' => 'en']),
-            'x-default' => route($routeName, ['locale' => 'fr']),
-        ];
-    }
-
-    /** @return array<string, string> */
-    private function projectAlternates(string $slug): array
-    {
-        $alternates = [];
-        foreach (['fr', 'en'] as $locale) {
-            if ($this->projects->findBySlug($locale, $slug) !== null) {
-                $alternates[$locale] = route('portfolio.projects.show', compact('locale', 'slug'));
-            }
-        }
-        $default = $alternates['fr'] ?? reset($alternates);
-        if ($default !== false) {
-            $alternates['x-default'] = $default;
-        }
-
-        return $alternates;
     }
 }

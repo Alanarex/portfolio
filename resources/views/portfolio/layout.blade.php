@@ -8,12 +8,6 @@
     <meta name="theme-color" content="#faf6f6" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0b090a" media="(prefers-color-scheme: dark)">
     @php
-        // hreflang : uniquement les versions qui existent (le contrôleur fournit $alternates) ; x-default = FR si présent.
-        $hreflangs = $alternates ?? [
-            'fr' => $locale === 'fr' ? $meta['canonical'] : $alternateUrl,
-            'en' => $locale === 'en' ? $meta['canonical'] : $alternateUrl,
-        ];
-        $xDefaultUrl = $hreflangs['fr'] ?? $meta['canonical'];
         // Image de partage : visuel du projet si disponible, sinon le portrait (vertical 640×800 → carte « summary »).
         $shareImage = $ogImage ?? [
             'url' => asset('assets/brand/portrait-hero-640.webp'),
@@ -21,21 +15,22 @@
             'height' => 800,
             'alt' => __('portfolio.hero.portrait_alt'),
         ];
-        $largeCard = $shareImage['width'] !== null && $shareImage['height'] !== null && $shareImage['width'] > $shareImage['height'];
+        $shareImageSized = $shareImage['width'] !== null && $shareImage['height'] !== null;
+        $largeCard = $shareImageSized && $shareImage['width'] > $shareImage['height'];
     @endphp
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="author" content="{{ $profile?->displayName ?? __('portfolio.brand_fallback') }}">
     <meta property="og:type" content="{{ $ogType ?? 'website' }}">
     <meta property="og:site_name" content="{{ $settings?->siteName ?? __('portfolio.brand_fallback') }}">
     <meta property="og:locale" content="{{ $locale === 'fr' ? 'fr_FR' : 'en_GB' }}">
-    @if (isset($hreflangs[$alternateLocale]))
+    @if (isset($alternates[$alternateLocale]))
     <meta property="og:locale:alternate" content="{{ $locale === 'fr' ? 'en_GB' : 'fr_FR' }}">
     @endif
     <meta property="og:title" content="{{ $meta['title'] }}">
     <meta property="og:description" content="{{ $meta['description'] }}">
     <meta property="og:url" content="{{ $meta['canonical'] }}">
     <meta property="og:image" content="{{ $shareImage['url'] }}">
-    @if ($shareImage['width'] !== null && $shareImage['height'] !== null)
+    @if ($shareImageSized)
     <meta property="og:image:width" content="{{ $shareImage['width'] }}">
     <meta property="og:image:height" content="{{ $shareImage['height'] }}">
     @endif
@@ -45,7 +40,7 @@
     <meta name="twitter:description" content="{{ $meta['description'] }}">
     <meta name="twitter:image" content="{{ $shareImage['url'] }}">
     <meta name="twitter:image:alt" content="{{ $shareImage['alt'] }}">
-    <link rel="alternate" type="text/plain" title="llms.txt" href="{{ route('portfolio.llms') }}">
+    <link rel="alternate" type="text/markdown" title="llms.txt" href="{{ route('portfolio.llms') }}">
     {{-- Tab icon follows the browser/OS colour scheme; favicon.ico is the fallback. --}}
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     {{-- Google Search : icône sans media query, taille multiple de 48 px, dans le HTML initial. --}}
@@ -58,10 +53,10 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
     <link rel="canonical" href="{{ $meta['canonical'] }}">
-    @foreach ($hreflangs as $hreflang => $hreflangUrl)
+    {{-- Carte Hreflang fournie par le contrôleur (x-default compris), identique à celle du sitemap. --}}
+    @foreach ($alternates as $hreflang => $hreflangUrl)
     <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $hreflangUrl }}">
     @endforeach
-    <link rel="alternate" hreflang="x-default" href="{{ $xDefaultUrl }}">
     <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         (function () {

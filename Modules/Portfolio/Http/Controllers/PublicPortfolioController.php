@@ -13,6 +13,7 @@ use Modules\GitHubActivity\Contracts\PublicContributionReader;
 use Modules\GitHubActivity\Contracts\PublicGitHubActivityReader;
 use Modules\GitHubActivity\Data\PublicGitHubActivityData;
 use Modules\Portfolio\Contracts\PublicAnalytics;
+use Modules\Portfolio\Support\Hreflang;
 use Modules\Portfolio3D\Contracts\PublicSceneReader;
 use Modules\Portfolio3D\Data\SceneManifestData;
 use Modules\Posts\Contracts\PublicPostsReader;
@@ -55,8 +56,7 @@ final class PublicPortfolioController extends Controller
             'posts' => $this->posts->latest($locale),
             'contributionGrid' => ($data['settings']?->featureFlags['activity'] ?? false) === true ? $this->contributions->grid() : null,
             'githubActivity' => ($data['settings']?->featureFlags['activity'] ?? false) === true ? $this->publicActivity($locale) : null,
-            'alternateUrl' => route('portfolio.home', ['locale' => $data['alternateLocale']]),
-            'alternates' => $this->alternates('portfolio.home'),
+            ...$this->localeLinks(Hreflang::forRoute('portfolio.home'), $data['alternateLocale']),
             'ogType' => 'profile',
             'meta' => $this->meta(
                 title: __('portfolio.meta.home_title'),
@@ -111,8 +111,7 @@ final class PublicPortfolioController extends Controller
             ...$data,
             'page' => 'projects',
             'projects' => $this->projects->all($locale),
-            'alternateUrl' => route('portfolio.projects.index', ['locale' => $data['alternateLocale']]),
-            'alternates' => $this->alternates('portfolio.projects.index'),
+            ...$this->localeLinks(Hreflang::forRoute('portfolio.projects.index'), $data['alternateLocale']),
             'meta' => $this->meta(
                 title: __('portfolio.meta.projects_title'),
                 description: __('portfolio.meta.projects_description'),
@@ -136,27 +135,36 @@ final class PublicPortfolioController extends Controller
         $position = array_search($project->slug, $slugs, true);
         $neighbours = $this->projects->all($locale);
 
+        $url = route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug]);
+        $alternateLocale = $data['alternateLocale'];
+        $locales = $this->projects->findBySlug($alternateLocale, $project->slug) !== null ? [$locale, $alternateLocale] : [$locale];
+        $image = $this->projectImage($locale, $project);
+
         return view('portfolio.projects.show', [
             ...$data,
             'page' => 'project',
             'project' => $project,
             'previousProject' => is_int($position) ? ($neighbours[$position - 1] ?? null) : null,
             'nextProject' => is_int($position) ? ($neighbours[$position + 1] ?? null) : null,
-            'alternateUrl' => $this->alternateProjectUrl($data['alternateLocale'], $project->slug),
-            // hreflang : seulement les langues où le projet existe vraiment (sinon le lien n'est pas réciproque).
-            'alternates' => $this->projectAlternates($project->slug),
+            // hreflang : seulement les langues où le projet existe (sinon le lien n'est pas réciproque) ;
+            // sans traduction, le sélecteur de langue renvoie à la liste des projets.
+            ...$this->localeLinks(
+                Hreflang::forRoute('portfolio.projects.show', ['slug' => $project->slug], $locales),
+                $alternateLocale,
+                route('portfolio.projects.index', ['locale' => $alternateLocale]),
+            ),
             'meta' => $this->meta(
                 title: __('portfolio.meta.project_title', ['project' => $project->title]),
                 description: $this->description($project->summary, __('portfolio.meta.projects_description')),
-                canonical: route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug]),
+                canonical: $url,
             ),
             'ogType' => 'article',
-            'ogImage' => $this->projectImage($locale, $project),
-            'structuredData' => $this->structuredData($data, route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug]), __('portfolio.meta.project_title', ['project' => $project->title]), [], [
+            'ogImage' => $image,
+            'structuredData' => $this->structuredData($data, $url, __('portfolio.meta.project_title', ['project' => $project->title]), [], [
                 ['name' => __('portfolio.seo.breadcrumb_home'), 'url' => route('portfolio.home', ['locale' => $locale])],
                 ['name' => __('portfolio.nav.projects'), 'url' => route('portfolio.projects.index', ['locale' => $locale])],
-                ['name' => $project->title, 'url' => route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug])],
-            ], extraNodes: [$this->projectNode($locale, $project)]),
+                ['name' => $project->title, 'url' => $url],
+            ], extraNodes: [$this->projectNode($locale, $project, $url, $image)]),
         ]);
     }
 
@@ -170,8 +178,7 @@ final class PublicPortfolioController extends Controller
         return view('portfolio.privacy', [
             ...$data,
             'page' => 'privacy',
-            'alternateUrl' => route('portfolio.privacy', ['locale' => $data['alternateLocale']]),
-            'alternates' => $this->alternates('portfolio.privacy'),
+            ...$this->localeLinks(Hreflang::forRoute('portfolio.privacy'), $data['alternateLocale']),
             'meta' => $this->meta(
                 title: __('portfolio.meta.privacy_title'),
                 description: __('portfolio.meta.privacy_description'),
@@ -192,8 +199,7 @@ final class PublicPortfolioController extends Controller
             ...$data,
             'page' => 'legal',
             'legal' => config('legal'),
-            'alternateUrl' => route('portfolio.legal', ['locale' => $data['alternateLocale']]),
-            'alternates' => $this->alternates('portfolio.legal'),
+            ...$this->localeLinks(Hreflang::forRoute('portfolio.legal'), $data['alternateLocale']),
             'meta' => $this->meta(
                 title: __('portfolio.meta.legal_title'),
                 description: __('portfolio.meta.legal_description'),
@@ -266,7 +272,7 @@ final class PublicPortfolioController extends Controller
     /** Méta description : texte saisi dans l'admin, sur une ligne et ≤ 160 caractères, sinon le texte par défaut. */
     private function description(?string $text, string $fallback): string
     {
-        $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags((string) $text)));
+        $text = Str::squish(strip_tags((string) $text));
         if (mb_strlen($text) < 50) {
             return $fallback;
         }
@@ -274,26 +280,18 @@ final class PublicPortfolioController extends Controller
         return Str::limit($text, 157, '…', preserveWords: true);
     }
 
-    /** @return array<string, string> */
-    private function alternates(string $routeName): array
+    /**
+     * hreflang de la page et lien du sélecteur de langue, tirés de la même carte.
+     *
+     * @param  array<string, string>  $alternates
+     * @return array{alternates: array<string, string>, alternateUrl: string}
+     */
+    private function localeLinks(array $alternates, string $alternateLocale, ?string $fallback = null): array
     {
         return [
-            'fr' => route($routeName, ['locale' => 'fr']),
-            'en' => route($routeName, ['locale' => 'en']),
+            'alternates' => $alternates,
+            'alternateUrl' => $alternates[$alternateLocale] ?? $fallback ?? $alternates['x-default'],
         ];
-    }
-
-    /** @return array<string, string> */
-    private function projectAlternates(string $slug): array
-    {
-        $alternates = [];
-        foreach (['fr', 'en'] as $locale) {
-            if ($this->projects->findBySlug($locale, $slug) !== null) {
-                $alternates[$locale] = route('portfolio.projects.show', compact('locale', 'slug'));
-            }
-        }
-
-        return $alternates;
     }
 
     /** @return array{url: string, width: int|null, height: int|null, alt: string}|null */
@@ -313,11 +311,12 @@ final class PublicPortfolioController extends Controller
         return null;
     }
 
-    /** @return array<string, mixed> */
-    private function projectNode(string $locale, PublicProjectData $project): array
+    /**
+     * @param  array{url: string, width: int|null, height: int|null, alt: string}|null  $image
+     * @return array<string, mixed>
+     */
+    private function projectNode(string $locale, PublicProjectData $project, string $url, ?array $image): array
     {
-        $root = rtrim(route('portfolio.x-default'), '/').'/';
-        $url = route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug]);
 
         return array_filter([
             '@type' => 'CreativeWork',
@@ -326,9 +325,9 @@ final class PublicPortfolioController extends Controller
             'description' => $project->summary,
             'url' => $url,
             'inLanguage' => $locale,
-            'creator' => ['@id' => $root.'#person'],
+            'creator' => ['@id' => $this->siteRoot().'#person'],
             'keywords' => $project->technologies !== [] ? implode(', ', $project->technologies) : null,
-            'image' => $this->projectImage($locale, $project)['url'] ?? null,
+            'image' => $image['url'] ?? null,
             'codeRepository' => $project->repositoryUrl,
             'mainEntityOfPage' => ['@id' => $url.'#webpage'],
         ], static fn (mixed $value): bool => $value !== null && $value !== '');
@@ -351,7 +350,7 @@ final class PublicPortfolioController extends Controller
     private function structuredData(array $data, string $url, string $title, array $navigation = [], array $breadcrumbs = [], string $pageType = 'WebPage', array $extraNodes = []): array
     {
         $settings = $data['settings'];
-        $root = rtrim(route('portfolio.x-default'), '/').'/';
+        $root = $this->siteRoot();
         $siteName = $settings instanceof PublicSettingsData ? $settings->siteName : __('portfolio.brand_fallback');
         $alternateNames = array_values(array_filter(
             (array) __('portfolio.seo.alternate_names'),
@@ -370,7 +369,7 @@ final class PublicPortfolioController extends Controller
         ]];
 
         // ProfilePage (accueil) : type reconnu par Google pour une page centrée sur une personne.
-        $graph[] = array_filter([
+        $page = [
             '@type' => $pageType,
             '@id' => $url.'#webpage',
             'url' => $url,
@@ -378,8 +377,11 @@ final class PublicPortfolioController extends Controller
             'inLanguage' => $data['locale'],
             'isPartOf' => ['@id' => $root.'#website'],
             'about' => $person,
-            'mainEntity' => $pageType === 'ProfilePage' ? $person : null,
-        ], static fn (mixed $value): bool => $value !== null);
+        ];
+        if ($pageType === 'ProfilePage') {
+            $page['mainEntity'] = $person;
+        }
+        $graph[] = $page;
 
         if ($data['profile'] instanceof PublicProfileData) {
             $graph[] = array_filter([
@@ -394,9 +396,7 @@ final class PublicPortfolioController extends Controller
             ], static fn (mixed $value): bool => $value !== null && $value !== []);
         }
 
-        foreach ($extraNodes as $node) {
-            $graph[] = $node;
-        }
+        array_push($graph, ...$extraNodes);
 
         foreach ($navigation as $item) {
             $graph[] = ['@type' => 'SiteNavigationElement', 'name' => $item['name'], 'url' => $item['url']];
@@ -447,13 +447,10 @@ final class PublicPortfolioController extends Controller
         app()->setLocale($locale);
     }
 
-    private function alternateProjectUrl(string $locale, string $slug): string
+    /** Racine du domaine : identité unique du site (FR et EN) dans le balisage schema.org. */
+    private function siteRoot(): string
     {
-        if ($this->projects->findBySlug($locale, $slug) === null) {
-            return route('portfolio.projects.index', ['locale' => $locale]);
-        }
-
-        return route('portfolio.projects.show', ['locale' => $locale, 'slug' => $slug]);
+        return rtrim(route('portfolio.x-default'), '/').'/';
     }
 
     private function scene(string $locale, ?PublicSettingsData $settings): ?SceneManifestData
