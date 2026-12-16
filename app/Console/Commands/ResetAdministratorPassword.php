@@ -6,10 +6,10 @@ namespace App\Console\Commands;
 
 use App\Core\Security\SecurityAudit;
 use App\Models\User;
+use App\Support\AdministratorPassword;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 
 final class ResetAdministratorPassword extends Command
 {
@@ -30,7 +30,7 @@ final class ResetAdministratorPassword extends Command
         $password = (string) $this->secret('New administrator password');
         $confirmation = (string) $this->secret('Confirm administrator password');
         $validator = validator(compact('password', 'confirmation'), [
-            'password' => ['required', Password::min(12)->letters()->mixedCase()->numbers()->symbols()],
+            'password' => ['required', AdministratorPassword::rule()],
             'confirmation' => ['same:password'],
         ]);
 
