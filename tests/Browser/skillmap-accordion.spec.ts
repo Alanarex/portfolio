@@ -127,3 +127,59 @@ test("l'ouverture automatique au défilement ne fait pas sauter la page", async 
         expect(open.drift, `étape ${open.index}`).toBeLessThanOrEqual(TOLERANCE);
     }
 });
+
+// En remontant, les cartes qui sortent par le bas se replient (de la dernière à la première) sans faire sauter
+// ce qui est à l'écran : un élément visible ne bouge que du pas de défilement demandé, à 375 et à 320 px.
+for (const width of [375, 320]) {
+    test(`descendre puis remonter replie les cartes sans saut (${width} px)`, async ({ page }) => {
+        await page.setViewportSize({ width, height: width === 320 ? 640 : 812 });
+        await prepare(page, 'no-preference');
+        const result = await page.evaluate(async () => {
+            const list = document.querySelector('.skillmap__panels') as HTMLElement;
+            const panels = [...list.querySelectorAll<HTMLElement>('[data-map-panel]')];
+            const openCount = (): number => panels.filter((panel) => panel.classList.contains('is-open')).length;
+            const frame = (): Promise<number> => new Promise((resolve) => requestAnimationFrame(resolve));
+            const visible = (): HTMLElement | undefined =>
+                [...list.querySelectorAll<HTMLElement>('h3')].find((el) => {
+                    const top = el.getBoundingClientRect().top;
+                    return top > 60 && top < innerHeight - 60;
+                });
+            let worst = 0;
+            const move = async (delta: number): Promise<void> => {
+                const el = visible();
+                const before = el?.getBoundingClientRect().top ?? 0;
+                const y0 = window.scrollY;
+                window.scrollBy({ top: delta, behavior: 'instant' });
+                const started = performance.now();
+                while (performance.now() - started < 600) {
+                    await frame();
+                    if (el) {
+                        worst = Math.max(worst, Math.abs(el.getBoundingClientRect().top - before - (y0 - window.scrollY)));
+                    }
+                }
+            };
+            for (let step = 0; step < 14; step += 1) {
+                await move(200);
+            }
+            const openedDown = openCount();
+            const folds: number[] = [];
+            new MutationObserver((records) => {
+                for (const record of records) {
+                    const target = record.target as HTMLElement;
+                    if ((record.oldValue ?? '').includes('is-open') && !target.classList.contains('is-open')) {
+                        folds.push(panels.indexOf(target));
+                    }
+                }
+            }).observe(list, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+            for (let step = 0; step < 14; step += 1) {
+                await move(-200);
+            }
+            return { worst, openedDown, folds };
+        });
+        expect(result.openedDown).toBeGreaterThanOrEqual(2);
+        expect(result.folds.length).toBeGreaterThanOrEqual(1);
+        // De la dernière vers la première.
+        expect(result.folds).toEqual([...result.folds].sort((a, b) => b - a));
+        expect(result.worst).toBeLessThanOrEqual(TOLERANCE);
+    });
+}

@@ -166,6 +166,32 @@ if (skillmap && mapPath) {
         requestAnimationFrame(step);
     };
 
+    // En remontant, les cartes ouvertes qui sortent de l'écran par le bas se replient, de la dernière vers la première.
+    // Elles sont entièrement sous l'écran : leur repli ne déplace rien de visible, donc ni saut ni correction de
+    // défilement, et l'élan du geste est préservé. Avec « réduire les animations », rien ne s'ouvre ni ne se replie seul.
+    let lastScrollY = window.scrollY;
+    const foldBelow = (): void => {
+        const y = window.scrollY;
+        const goingUp = y < lastScrollY;
+        lastScrollY = y;
+        if (!goingUp || settling || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+        for (let index = panels.length - 1; index >= 0; index -= 1) {
+            const panel = panels[index];
+            if (!panel || panel.getBoundingClientRect().top <= window.innerHeight) {
+                break;
+            }
+            if (panel.classList.contains('is-open')) {
+                panel.classList.remove('is-open');
+                toggles[index]?.setAttribute('aria-expanded', 'false');
+                if (opened === index) {
+                    opened = -1;
+                }
+            }
+        }
+    };
+
     let routeFrame = false;
     const scheduleRoute = (): void => {
         if (routeFrame) {
@@ -174,6 +200,7 @@ if (skillmap && mapPath) {
         routeFrame = true;
         requestAnimationFrame(() => {
             routeFrame = false;
+            foldBelow();
             fillRoute();
         });
     };
