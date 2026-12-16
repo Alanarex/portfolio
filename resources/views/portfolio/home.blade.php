@@ -466,7 +466,6 @@
                             </div>
                         @endif
                     </div>
-                    @if ($githubActivity)<p class="hint">{{ __('portfolio.activity.public_only', ['user' => $githubActivity->username]) }}</p>@endif
                 </div>
             </section>
         @endif

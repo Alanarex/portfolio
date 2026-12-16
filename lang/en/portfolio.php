@@ -178,7 +178,6 @@ return [
         'repositories' => 'Recent repositories',
         'recent' => 'Recent activity',
         'updated' => 'Updated :date',
-        'public_only' => 'Public data from my GitHub and GitLab accounts, synced every hour.',
         'events' => [
             'push' => '{1} 1 commit to :repo|[2,*] :count commits to :repo',
             'pr_opened' => 'Opened a PR on :repo: :title',
