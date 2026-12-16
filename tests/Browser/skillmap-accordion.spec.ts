@@ -171,7 +171,8 @@ for (const width of [375, 320]) {
                     }
                 }
             }).observe(list, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
-            for (let step = 0; step < 14; step += 1) {
+            // Remonter jusqu'à ce que toute la liste soit passée sous l'écran (les cartes sont courtes avec peu de compétences).
+            for (let step = 0; step < 40 && list.getBoundingClientRect().top <= innerHeight; step += 1) {
                 await move(-200);
             }
             return { worst, openedDown, folds };

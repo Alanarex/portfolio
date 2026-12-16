@@ -64,7 +64,13 @@ test('contact submission and privacy information work without exposing the recip
     await page.getByRole('textbox', { name: 'Objet (facultatif)' }).fill('Projet Laravel');
     await page.getByRole('textbox', { name: 'Message' }).fill('Bonjour, je souhaite discuter d’un projet Laravel accessible.');
     await page.getByRole('button', { name: 'Envoyer le message' }).click();
-    await expect(page.locator('.alert--success')).toContainText('file d’envoi');
+    // Sent in place: the form gives way to a confirmation panel recapping the message, no reload.
+    const sent = page.locator('[data-contact-sent]');
+    await expect(sent).toBeVisible();
+    await expect(sent).toContainText('bien été envoyé');
+    await expect(sent).toContainText('Projet Laravel');
+    await expect(page).toHaveURL(/\/fr$/);
+    await expect(page.locator('body')).not.toContainText('contact@example.test');
 
     await page.getByRole('link', { name: 'Confidentialité' }).click();
     await expect(page).toHaveURL(/\/fr\/privacy$/);
