@@ -208,7 +208,8 @@ final class PublicPortfolioTest extends TestCase
             $this->get('/fr/projects/seo-tuned-project')
                 ->assertOk()
                 ->assertSee('<title>Refonte Laravel du back-office — Alaa Khalil</title>', false)
-                ->assertSee('content="Migration d’un back-office métier vers Laravel 12', false);
+                ->assertSee('content="Migration d’un back-office métier vers Laravel 12', false)
+                ->assertSee('<meta property="article:modified_time" content="'.now()->format('Y-m-d'), false);
         }
 
         // Sans champs SEO : titre par défaut ; résumé trop court (< 50 car.) → description générique.

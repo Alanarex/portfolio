@@ -21,6 +21,9 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="author" content="{{ $profile?->displayName ?? __('portfolio.brand_fallback') }}">
     <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+    @isset($modifiedTime)
+    <meta property="article:modified_time" content="{{ $modifiedTime }}">
+    @endisset
     <meta property="og:site_name" content="{{ $settings?->siteName ?? __('portfolio.brand_fallback') }}">
     <meta property="og:locale" content="{{ $locale === 'fr' ? 'fr_FR' : 'en_GB' }}">
     @if (isset($alternates[$alternateLocale]))

@@ -160,6 +160,7 @@ final class PublicPortfolioController extends Controller
                 canonical: $url,
             ),
             'ogType' => 'article',
+            'modifiedTime' => $project->updatedAt,
             'ogImage' => $image,
             'structuredData' => $this->structuredData($data, $url, __('portfolio.meta.project_title', ['project' => $project->title]), [], [
                 ['name' => __('portfolio.seo.breadcrumb_home'), 'url' => route('portfolio.home', ['locale' => $locale])],
@@ -330,6 +331,7 @@ final class PublicPortfolioController extends Controller
             'keywords' => $project->technologies !== [] ? implode(', ', $project->technologies) : null,
             'image' => $image['url'] ?? null,
             'codeRepository' => $project->repositoryUrl,
+            'dateModified' => $project->updatedAt,
             'mainEntityOfPage' => ['@id' => $url.'#webpage'],
         ], static fn (mixed $value): bool => $value !== null && $value !== '');
     }
