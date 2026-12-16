@@ -69,7 +69,7 @@
 
 .js:not(.no-loader) .loader {
     display: grid;
-    animation: loader-out 3.9s linear both, boot 3.4s cubic-bezier(0.45, 0, 0.2, 1) both;
+    animation: loader-out 1.8s linear both, boot 1.6s cubic-bezier(0.45, 0, 0.2, 1) both;
 }
 
 .loader__inner {
@@ -77,5 +77,5 @@
     gap: var(--space-5);
     justify-items: center;
     width: min(22rem, 80%);
-    animation: loader-lift 700ms 3.2s var(--ease) both;
+    animation: loader-lift 300ms 1.5s var(--ease) both;
 }
