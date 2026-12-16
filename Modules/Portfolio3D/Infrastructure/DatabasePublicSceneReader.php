@@ -39,7 +39,8 @@ final class DatabasePublicSceneReader implements PublicSceneReader
     private function build(string $locale): array
     {
         $configuration = SceneConfiguration::query()->where('key', 'main')->with('hotspots')->first();
-        $home = route('portfolio.home', ['locale' => $locale]);
+        // Relative on purpose: this payload is cached for every visitor, so it must not depend on request headers.
+        $home = route('portfolio.home', ['locale' => $locale], absolute: false);
         $stored = $configuration?->hotspots->keyBy('key');
 
         $hotspots = [];

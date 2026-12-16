@@ -13,13 +13,18 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Support\Timebox;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final class AuthenticatedSessionController extends Controller
 {
+    private const DUMMY_HASH_KEY = 'auth:login-dummy-hash';
+
     public function create(): Response
     {
         return Inertia::render('Auth/Login');
@@ -33,19 +38,24 @@ final class AuthenticatedSessionController extends Controller
         $credentials['is_administrator'] = true;
 
         // Verrouillé : on ne vérifie même pas le mot de passe, la réponse est la même que le compte existe ou non.
+        // Pas d'écriture au journal ici : sinon un anonyme verrouillé pourrait le remplir à volonté.
         $wait = LoginThrottle::lockedFor($request, $email);
         if ($wait > 0) {
-            LoginJournal::record($request, false, null, 'locked');
             SecurityAudit::record('admin.login.locked_out', ['request_id' => $request->attributes->get('request_id')]);
             throw ValidationException::withMessages(['email' => $this->lockedMessage($wait)])->status(429);
         }
 
-        if (! Auth::attempt($credentials, false)) {
-            $known = User::query()->where('email', $email)->where('is_administrator', true)->value('id');
-            if ($known === null) {
-                // Égalise le temps de réponse avec un compte existant (le hachage a un coût constant).
-                Hash::check((string) $credentials['password'], self::dummyHash());
-            }
+        $known = User::query()->where('email', $email)->where('is_administrator', true)->value('id');
+        if ($known === null) {
+            // Compte inconnu : exactement un hachage, comme pour un compte existant, et dans le même timebox
+            // que le garde de session. La réponse prend donc le même temps que l'adresse existe ou non.
+            (new Timebox)->call(
+                static fn () => Hash::check((string) $credentials['password'], self::dummyHash()),
+                (int) config('auth.timebox_duration', 200_000),
+            );
+        }
+
+        if ($known === null || ! Auth::attempt($credentials, false)) {
             $locked = LoginThrottle::fail($request, $email);
             LoginJournal::record($request, false, is_numeric($known) ? (int) $known : null, $locked ? 'locked' : 'failed');
             SecurityAudit::record('admin.login.failed', [
@@ -73,11 +83,19 @@ final class AuthenticatedSessionController extends Controller
         return __('auth.throttle', ['minutes' => max(1, (int) ceil($seconds / 60))]);
     }
 
+    /**
+     * Empreinte factice au même coût que les vraies. Calculée une seule fois puis gardée en cache : un
+     * Hash::make à chaque requête doublerait le travail pour les adresses inconnues et les trahirait.
+     */
     private static function dummyHash(): string
     {
-        static $hash = null;
+        $hash = Cache::get(self::DUMMY_HASH_KEY);
+        if (! is_string($hash) || Hash::needsRehash($hash)) {
+            $hash = Hash::make(Str::random(40));
+            Cache::forever(self::DUMMY_HASH_KEY, $hash);
+        }
 
-        return $hash ??= Hash::make('dummy-password-for-timing');
+        return $hash;
     }
 
     public function destroy(Request $request): RedirectResponse

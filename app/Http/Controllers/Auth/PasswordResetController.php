@@ -36,7 +36,8 @@ final class PasswordResetController extends Controller
 
         // Le résultat du broker (envoyé, inconnu, trop fréquent) n'est volontairement jamais exposé.
         Password::sendResetLink(['email' => $email, 'is_administrator' => true]);
-        LoginJournal::record($request, true, null, 'reset_requested');
+        // N'importe qui peut demander un lien : ce n'est pas une connexion réussie.
+        LoginJournal::record($request, false, null, 'reset_requested');
         SecurityAudit::record('admin.password_reset.requested', ['request_id' => $request->attributes->get('request_id')]);
 
         return back()->with('success', __('auth.forgot.sent'));
