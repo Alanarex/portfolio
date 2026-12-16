@@ -328,9 +328,9 @@ return [
     ],
     'meta' => [
         'home_title' => 'Alaa Khalil — PHP / Laravel Developer',
-        'home_description' => 'Alaa Khalil’s professional portfolio: projects, skills, experience, and verified outcomes.',
-        'projects_title' => 'Projects — Alaa Khalil',
-        'projects_description' => 'Published projects and case studies by Alaa Khalil.',
+        'home_description' => 'Alaa Khalil, PHP / Laravel developer: portfolio with projects, case studies, skills, professional experience and verified outcomes.',
+        'projects_title' => 'PHP / Laravel projects — Alaa Khalil, developer',
+        'projects_description' => 'Case studies by Alaa Khalil, PHP / Laravel developer: context, role, tech stack and outcomes of each published project.',
         'project_title' => ':project — Case study | Alaa Khalil',
         'privacy_title' => 'Privacy — Alaa Khalil',
         'privacy_description' => 'Privacy and public-data controls for Alaa Khalil’s portfolio.',

@@ -17,6 +17,7 @@ Route::get('/{path}', LocaleRedirectController::class)
     ->name('portfolio.unprefixed');
 Route::get('/sitemap.xml', [PublicSeoController::class, 'sitemap'])->name('portfolio.sitemap');
 Route::get('/robots.txt', [PublicSeoController::class, 'robots'])->name('portfolio.robots');
+Route::get('/llms.txt', [PublicSeoController::class, 'llms'])->name('portfolio.llms');
 
 Route::prefix('{locale}')
     ->where(['locale' => 'fr|en'])

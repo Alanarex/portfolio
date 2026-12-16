@@ -168,6 +168,29 @@ final class PublicPortfolioTest extends TestCase
         $this->get('/en/projects/french-only-project')->assertNotFound();
     }
 
+    public function test_hreflang_only_lists_languages_where_the_project_exists(): void
+    {
+        $this->storedProject('bilingual-project', 'published', ['fr', 'en']);
+        $this->storedProject('french-only-project', 'published', ['fr']);
+        Cache::clear();
+        $this->bindSupportingReaders();
+        $this->app->instance(PublicProjectReader::class, new DatabasePublicProjectReader);
+
+        $this->get('/fr/projects/bilingual-project')
+            ->assertOk()
+            ->assertSee('hreflang="fr" href="'.url('/fr/projects/bilingual-project').'"', false)
+            ->assertSee('hreflang="en" href="'.url('/en/projects/bilingual-project').'"', false)
+            ->assertSee('hreflang="x-default" href="'.url('/fr/projects/bilingual-project').'"', false)
+            ->assertSee('<meta property="og:type" content="article">', false);
+
+        // Sans version anglaise : pas de hreflang « en » vers la liste des projets (lien non réciproque).
+        $this->get('/fr/projects/french-only-project')
+            ->assertOk()
+            ->assertSee('hreflang="fr" href="'.url('/fr/projects/french-only-project').'"', false)
+            ->assertDontSee('rel="alternate" hreflang="en"', false)
+            ->assertDontSee('og:locale:alternate', false);
+    }
+
     public function test_media_delivery_rechecks_project_publication_locale_and_asset_visibility(): void
     {
         Storage::fake('local');

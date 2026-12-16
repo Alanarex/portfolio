@@ -60,6 +60,36 @@ final class FaviconAndRobotsTest extends TestCase
             ->assertSee('Disallow: /dashboard', false);
     }
 
+    public function test_robots_names_ai_crawlers_with_the_same_rules(): void
+    {
+        $body = (string) $this->get('/robots.txt')->assertOk()->assertHeader('Cache-Control')->getContent();
+
+        foreach (['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'] as $agent) {
+            self::assertStringContainsString('User-agent: '.$agent, $body);
+        }
+        // Deux groupes (* et robots IA), chacun avec ses propres règles.
+        self::assertSame(2, substr_count($body, 'Disallow: /dashboard'));
+        self::assertSame(2, substr_count($body, 'Disallow: /reset-password'));
+    }
+
+    public function test_sitemap_alternates_include_x_default_in_french(): void
+    {
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertSee('hreflang="x-default" href="'.route('portfolio.home', ['locale' => 'fr']).'"', false);
+    }
+
+    public function test_llms_txt_lists_public_pages_in_both_languages(): void
+    {
+        $this->get('/llms.txt')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/markdown; charset=UTF-8')
+            ->assertSee('# '.__('portfolio.meta.home_title', [], 'fr'), false)
+            ->assertSee(route('portfolio.home', ['locale' => 'fr']), false)
+            ->assertSee(route('portfolio.projects.index', ['locale' => 'en']), false)
+            ->assertDontSee('/dashboard', false);
+    }
+
     public function test_favicons_follow_google_search_requirements(): void
     {
         $this->get('/fr')
