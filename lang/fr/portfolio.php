@@ -179,7 +179,7 @@ return [
         'repositories' => 'Dépôts récents',
         'recent' => 'Activité récente',
         'updated' => 'Mis à jour le :date',
-        'public_only' => 'Données publiques de github.com/:user, synchronisées chaque heure.',
+        'public_only' => 'Données publiques de mes comptes GitHub et GitLab, synchronisées chaque heure.',
         'events' => [
             'push' => '{1} 1 commit sur :repo|[2,*] :count commits sur :repo',
             'pr_opened' => 'PR ouverte sur :repo : :title',
