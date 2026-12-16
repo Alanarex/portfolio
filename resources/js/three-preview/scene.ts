@@ -721,6 +721,12 @@ const buildRibbon = (
     return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ ...material, map: texture, side: THREE.DoubleSide }));
 };
 
+// Rend la main au navigateur entre deux étapes lourdes du montage : le défilement reste fluide pendant la préparation.
+const yieldToMain = (): Promise<void> => {
+    const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+    return scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0));
+};
+
 export const mountThreePreview = async (container: HTMLElement, model?: ArrayBuffer): Promise<void> => {
     if (!supportsWebGl()) {
         throw new Error('WebGL is unavailable.');
@@ -754,6 +760,7 @@ export const mountThreePreview = async (container: HTMLElement, model?: ArrayBuf
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.65;
+    await yieldToMain();
 
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
 
@@ -1083,8 +1090,11 @@ export const mountThreePreview = async (container: HTMLElement, model?: ArrayBuf
         return { ...sign, facing };
     });
 
+    await yieldToMain();
+
     // Voiture
     const rig = await loadCar(model);
+    await yieldToMain();
     // `car` suit la route ; `body` (caisse + roues) tangue, roule et dérape à l'intérieur.
     const body = rig.holder;
     const car = new THREE.Group();
@@ -1484,7 +1494,8 @@ export const mountThreePreview = async (container: HTMLElement, model?: ArrayBuf
     };
 
     let previousTarget = 0;
-    let needsSnap = false;
+    // Premier rendu : la voiture apparaît directement à la position du défilement, sans rejouer le trajet depuis le départ.
+    let needsSnap = true;
     const update = (delta: number): void => {
         state.elapsed += delta;
         state.target = scrollProgress();
@@ -1559,9 +1570,11 @@ export const mountThreePreview = async (container: HTMLElement, model?: ArrayBuf
         updateSmoke(delta);
     };
 
+    // Aucun rendu avant la fin du montage (shaders compilés), même si le visiteur défile pendant la préparation.
+    let mounted = false;
     const render = (): void => {
         animationFrame = undefined;
-        if (!state.visible) {
+        if (!mounted || !state.visible) {
             return;
         }
 
@@ -1661,6 +1674,9 @@ export const mountThreePreview = async (container: HTMLElement, model?: ArrayBuf
 
     // Visibilité : contrôle géométrique au défilement (fiable même quand l'IntersectionObserver est silencieux).
     const checkVisibility = (): void => {
+        if (!mounted) {
+            return;
+        }
         const rect = container.getBoundingClientRect();
         const wasVisible = state.visible;
         state.visible = rect.bottom > 0 && rect.top < window.innerHeight && container.dataset.view !== 'list';
@@ -1686,6 +1702,9 @@ export const mountThreePreview = async (container: HTMLElement, model?: ArrayBuf
     });
     resizeObserver.observe(canvasHost);
     resize();
+    // Shaders compilés en tâche de fond (KHR_parallel_shader_compile) : le premier rendu ne fige plus la page.
+    await renderer.compileAsync(scene, camera).catch(() => undefined);
+    mounted = true;
     checkVisibility();
     if (animationFrame === undefined && state.visible) {
         render();

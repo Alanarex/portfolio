@@ -247,6 +247,9 @@ body:has(.hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
 .journey { position: relative; overflow-x: clip; background: var(--color-bg); }
 .journey[data-state="ready"] { height: calc(100svh + var(--n, 4) * 125svh); }
 
+/* Chargement automatique : la hauteur finale est réservée dès le départ, la page ne saute pas quand la scène arrive. */
+.js .journey[data-three-preview][data-auto]:not([data-state="unavailable"], [data-view="list"]) { height: calc(100svh + var(--n, 4) * 125svh); }
+
 
 .journey__stage,
 .journey__poster,
@@ -254,9 +257,20 @@ body:has(.hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
 
 .journey__stage { z-index: 0; background: var(--color-bg); cursor: grab; touch-action: pan-y; }
 .journey__stage:active { cursor: grabbing; }
-.journey__stage canvas { display: block; width: 100%; height: 100%; }
-.journey__poster { pointer-events: none; }
+.journey__stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 700ms var(--ease); }
+.journey__poster { pointer-events: none; transition: opacity 700ms var(--ease); }
 .journey[data-state="ready"] .journey__poster { opacity: 0; }
+
+/* Arrivée de la scène : le canevas apparaît en fondu pendant que l'affiche s'efface. */
+.journey[data-state="ready"] .journey__stage canvas { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .journey[data-state="ready"] :is(.journey__hud, .journey__speedo, .journey__drag, .journey__sheet) { animation: journey-in 600ms var(--ease) 200ms backwards; }
+}
+
+@keyframes journey-in {
+    from { opacity: 0; transform: translateY(0.5rem); }
+}
 
 .journey__scrim {
     z-index: 1;
@@ -282,6 +296,10 @@ body:has(.hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
 .journey__loader-bar { display: block; height: 0.3rem; overflow: hidden; border-radius: 999px; background: var(--color-border-strong); }
 .journey__loader-fill { display: block; width: var(--load, 0%); height: 100%; border-radius: inherit; background: var(--color-accent-light); box-shadow: 0 0 0.8rem var(--color-glow); transition: width 200ms ease-out; }
 .journey__loader-label { display: block; margin-top: var(--space-2); color: var(--color-text-muted); font-size: 0.8rem; letter-spacing: 0.08em; }
+
+/* Juste avant l'arrivée de la scène : les cartes d'étape et la barre de chargement s'effacent en douceur. */
+.journey[data-revealing] .journey__steps,
+.journey[data-revealing] .journey__loader { opacity: 0; transition: opacity 300ms var(--ease); }
 
 .journey__drag {
     position: absolute;

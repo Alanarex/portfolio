@@ -230,7 +230,8 @@ html.menu-open { overflow: hidden; }
     .js .journey[data-three-preview]:not([data-state="unavailable"], [data-state="ready"], [data-view="list"]) .checklist { display: none; }
 
     /* Scène prête : voiture dans le tiers inférieur, feuille d'étape en bas */
-    .journey[data-state="ready"] { height: calc(100svh + var(--n, 4) * 95svh); }
+    .journey[data-state="ready"],
+    .js .journey[data-three-preview][data-auto]:not([data-state="unavailable"], [data-view="list"]) { height: calc(100svh + var(--n, 4) * 95svh); }
     .journey[data-state="ready"] .journey__hud { display: none; }
     .journey[data-state="ready"] .journey__lede { display: none; }
 
@@ -494,5 +495,5 @@ html.menu-open { overflow: hidden; }
     }
 
     [data-accordion] .skillmap__panel .tag-row { margin-top: var(--space-2); }
-    .skillmap__related a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+    .skillmap__related a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; }
 }

@@ -76,12 +76,18 @@ if (toggle && sheet && header) {
         }
     });
 
-    // Un lien du menu referme la feuille avant que la page ne défile vers l'ancre.
-    sheet.addEventListener('click', (event) => {
-        if ((event.target as HTMLElement).closest('a[href]')) {
-            set(false, false);
-        }
-    });
+    // Un lien du menu referme la feuille avant que la page ne défile vers l'ancre. Écoute en capture sur window
+    // (enregistrée avant three-preview) : le saut direct par-dessus le parcours 3D arrête la propagation du clic.
+    window.addEventListener(
+        'click',
+        (event) => {
+            const target = event.target as Element | null;
+            if (open && target && sheet.contains(target) && target.closest('a[href]')) {
+                set(false, false);
+            }
+        },
+        true,
+    );
 
     // Retour au bureau (rotation, redimensionnement) : la feuille n'a plus de raison d'être ouverte.
     narrow.addEventListener('change', () => {

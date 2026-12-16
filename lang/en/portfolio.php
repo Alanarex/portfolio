@@ -237,6 +237,7 @@ return [
     'three_d' => [
         'eyebrow' => 'Journey',
         'load' => 'View the journey in 3D',
+        'loading' => 'Preparing the 3D journey…',
         'intro' => 'Scroll down: the car drives on and every road sign is a step of my journey, from studies to current missions. Drag to look around.',
         'unavailable' => '3D view is not available on this device: every step is still listed below.',
         'steps' => 'Journey steps',
