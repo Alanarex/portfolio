@@ -67,7 +67,7 @@ jobs:
       - run: php artisan migrate --force
       - run: php artisan migrate:rollback --force
       - run: php artisan migrate --force
-      - run: php artisan test
+      - run: php artisan test --configuration=phpunit.ci.xml
       - run: vendor/bin/pint --test
       - run: composer analyse
       - name: Composer security audit
@@ -83,7 +83,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: npm security audit
-        run: npm audit --audit-level=critical
+        run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run stylelint
       - run: npm run build
