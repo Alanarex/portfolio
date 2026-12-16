@@ -1,0 +1,22 @@
+/* Inclinaison 3D vers le curseur (resources/js/public/tilt.ts) */
+[data-tilt] {
+    transform: perspective(900px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+    transition: transform 500ms var(--ease);
+    will-change: transform;
+}
+
+[data-tilt].is-tilting { transition-duration: 120ms; }
+
+/* Reflet qui suit le curseur, découpé comme la photo */
+.hero__photo[data-tilt]::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+    background: radial-gradient(circle at var(--tilt-x, 50%) var(--tilt-y, 50%), rgb(255 255 255 / 22%), transparent 55%);
+    clip-path: polygon(0 7%, 14% 0, 100% 0, 100% 86%, 86% 100%, 0 100%);
+    opacity: 0;
+    transition: opacity 400ms var(--ease);
+}
+
+.hero__photo[data-tilt].is-tilting::after { opacity: 1; }

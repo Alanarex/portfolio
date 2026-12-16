@@ -83,6 +83,7 @@ final class DatabasePublicContributionReader implements PublicContributionReader
             return 0;
         }
 
-        return min(4, max(1, (int) ceil($count / $max * 4)));
+        // Log scale relative to the max: one peak day no longer pushes every other day down to level 1.
+        return min(4, max(1, (int) ceil(log1p($count) / log1p($max) * 4)));
     }
 }

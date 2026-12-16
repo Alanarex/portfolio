@@ -133,7 +133,7 @@
             @php
                 $customPortrait = $publishedPortrait->url();
             @endphp
-            <picture class="hero__photo">
+            <picture class="hero__photo" data-tilt>
                 @if ($customPortrait)
                     <img src="{{ $customPortrait }}" width="640" height="800" alt="{{ __('portfolio.hero.portrait_alt') }}" decoding="async" fetchpriority="high">
                 @else

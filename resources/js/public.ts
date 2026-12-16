@@ -4,6 +4,7 @@ import './public/scroll-cards';
 import './public/skillmap';
 import './public/contact-form';
 import './public/terminal';
+import './public/tilt';
 import './three-preview/index';
 import './room-scene/index';
 
