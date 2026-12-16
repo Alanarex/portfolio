@@ -18,7 +18,7 @@ final class DatabasePublicProfileReader implements PublicProfileReader
             return null;
         }
 
-        /** @var array{display_name: string, professional_titles: list<string>, summary: string, biography: string, location: string|null, availability: string|null}|null $payload */
+        /** @var array{display_name: string, professional_titles: list<string>, summary: string, biography: string, location: string|null, availability: string|null, updated_at?: string|null}|null $payload */
         $payload = Cache::remember(ProfileCache::key($locale), now()->addMinutes(5), function () use ($locale): ?array {
             $profile = Profile::query()
                 ->where('key', 'main')
@@ -37,6 +37,7 @@ final class DatabasePublicProfileReader implements PublicProfileReader
                 return null;
             }
 
+            $updatedAt = array_filter([$profile->updated_at, $translation->updated_at]);
             /** @var list<string> $titles */
             $titles = $translation->professional_titles;
 
@@ -47,6 +48,7 @@ final class DatabasePublicProfileReader implements PublicProfileReader
                 'biography' => $translation->biography,
                 'location' => $profile->show_location ? $translation->location_label : null,
                 'availability' => $profile->show_availability ? $translation->availability : null,
+                'updated_at' => $updatedAt === [] ? null : max($updatedAt)->toAtomString(),
             ];
         });
 
@@ -57,6 +59,7 @@ final class DatabasePublicProfileReader implements PublicProfileReader
             biography: $payload['biography'],
             location: $payload['location'],
             availability: $payload['availability'],
+            updatedAt: $payload['updated_at'] ?? null,
         );
     }
 }

@@ -14,6 +14,8 @@ final readonly class PublicProfileData
         public string $biography,
         public ?string $location,
         public ?string $availability,
+        /** Dernière modification (ISO 8601), pour le <lastmod> du sitemap. */
+        public ?string $updatedAt = null,
     ) {}
 
     /** @return array{display_name: string, professional_titles: list<string>, summary: string, biography: string, location?: string, availability?: string} */

@@ -6,9 +6,11 @@ namespace Modules\Projects\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property Carbon|null $updated_at
  * @property int $project_id
  * @property string $locale
  * @property string $title

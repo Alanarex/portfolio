@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Modules\Projects\Infrastructure;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Modules\Projects\Contracts\PublicProjectReader;
 use Modules\Projects\Data\PublicProjectData;
 use Modules\Projects\Enums\PublicationStatus;
 use Modules\Projects\Enums\RepositoryVisibility;
+use Modules\Projects\Models\CaseStudySection;
 use Modules\Projects\Models\Project;
 
 final class DatabasePublicProjectReader implements PublicProjectReader
@@ -151,11 +153,29 @@ final class DatabasePublicProjectReader implements PublicProjectReader
             skillKeys: $project->skills->pluck('skill_key')->sort()->values()->all(),
             seoTitle: $translation->seo_title,
             seoDescription: $translation->seo_description,
+            updatedAt: self::latestIso([
+                $project->updated_at,
+                $translation->updated_at,
+                ...$project->caseStudySections->map(static fn (CaseStudySection $section): ?Carbon => $section->updated_at)->values()->all(),
+            ]),
         );
     }
 
     private function supports(string $locale): bool
     {
         return in_array($locale, ['fr', 'en'], true);
+    }
+
+    /** @param  list<Carbon|null>  $dates */
+    private static function latestIso(array $dates): ?string
+    {
+        $latest = null;
+        foreach ($dates as $date) {
+            if ($date !== null && ($latest === null || $date->gt($latest))) {
+                $latest = $date;
+            }
+        }
+
+        return $latest?->toAtomString();
     }
 }

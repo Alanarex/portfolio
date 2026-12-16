@@ -9,10 +9,12 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Modules\Projects\Enums\CaseStudySectionType;
 
 /**
  * @property int $id
+ * @property Carbon|null $updated_at
  * @property int $project_id
  * @property CaseStudySectionType $type
  * @property bool $is_public
