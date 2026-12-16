@@ -81,7 +81,7 @@ p { max-width: 68ch; margin-block: 0; }
     margin-bottom: var(--space-3);
     color: var(--color-text-muted);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
@@ -163,7 +163,7 @@ p { max-width: 68ch; margin-block: 0; }
     14%, 100% { opacity: 0; }
 }
 
-.mono { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted); }
+.mono { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted); }
 
 .visually-hidden {
     position: absolute;

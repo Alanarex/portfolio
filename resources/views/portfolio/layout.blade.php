@@ -99,8 +99,11 @@
     $brandName = $profile?->displayName ?? $settings?->siteName ?? __('portfolio.brand_fallback');
     $homeUrl = route('portfolio.home', ['locale' => $locale]);
     $socialLinks = $settings?->socialLinks ?? [];
-    $navSections = collect(['projets' => 'projects', 'experience' => 'experience', 'competences' => 'skills', 'contact' => 'contact'])
-        ->filter(fn (string $key, string $anchor): bool => $settings?->sectionVisible($anchor) ?? true);
+    // « À propos » regroupe activité, formation et intérêts : visible dès qu'une de ces parties l'est.
+    $navSections = collect(['projets' => 'projects', 'experience' => 'experience', 'competences' => 'skills', 'a-propos' => 'about', 'contact' => 'contact'])
+        ->filter(fn (string $key, string $anchor): bool => $anchor === 'a-propos'
+            ? collect(['activite', 'formation', 'interets'])->contains(fn (string $part): bool => $settings?->sectionVisible($part) ?? true)
+            : ($settings?->sectionVisible($anchor) ?? true));
     $contactOn = $settings?->sectionVisible('contact') ?? true;
 @endphp
 <body class="public-portfolio" data-analytics-driver="null">

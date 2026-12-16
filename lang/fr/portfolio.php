@@ -14,6 +14,7 @@ return [
         'experience_kicker' => 'Parcours professionnel',
         'skills' => 'Compétences',
         'education' => 'Formation',
+        'about' => 'À propos',
         'contact' => 'Contact',
     ],
     'menu' => [
@@ -92,6 +93,7 @@ return [
         'activity_pending' => 'La synchronisation publique arrivera dans une prochaine étape. Aucune activité privée n’est exposée.',
         'education' => 'Certifications et langues',
         'education_kicker' => 'Apprendre en continu',
+        'about' => 'À propos',
         'interests' => 'En dehors du code',
         'interests_kicker' => 'Carnet de vol',
         'contact' => 'Construisons quelque chose d’utile',

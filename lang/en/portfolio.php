@@ -14,6 +14,7 @@ return [
         'experience_kicker' => 'Professional background',
         'skills' => 'Skills',
         'education' => 'Education',
+        'about' => 'About',
         'contact' => 'Contact',
     ],
     'menu' => [
@@ -92,6 +93,7 @@ return [
         'activity_pending' => 'Public synchronization will arrive in a later step. No private activity is exposed.',
         'education' => 'Certifications and languages',
         'education_kicker' => 'Always learning',
+        'about' => 'About me',
         'interests' => 'Beyond code',
         'interests_kicker' => 'Flight log',
         'contact' => 'Let’s build something useful',
