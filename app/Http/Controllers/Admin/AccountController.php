@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Core\Security\AdminSessions;
+use App\Core\Security\LoginJournal;
 use App\Core\Security\SecurityAudit;
 use App\Core\Security\UserAgentSummary;
 use App\Http\Controllers\Controller;
@@ -39,10 +40,14 @@ final class AccountController extends Controller
                 'supported' => AdminSessions::supported(),
                 'items' => AdminSessions::list($user, $request->session()),
             ],
-            'logins' => AdminLoginEvent::query()->orderByDesc('id')->limit(10)->get()
+            // Dix événements prouvés et dix déclenchables par un anonyme : les seconds ne masquent jamais les premiers.
+            'logins' => LoginJournal::trusted(AdminLoginEvent::query())->orderByDesc('id')->limit(10)->get()
+                ->concat(LoginJournal::untrusted(AdminLoginEvent::query())->orderByDesc('id')->limit(10)->get())
+                ->sortByDesc('id')->values()
                 ->map(fn (AdminLoginEvent $event): array => [
                     'id' => $event->id,
-                    'succeeded' => $event->succeeded,
+                    'succeeded' => $event->succeeded && $event->reason !== 'reset_requested',
+                    'reason' => $event->reason,
                     'ip' => $event->ip_masked,
                     'at' => $event->created_at->toIso8601String(),
                     'browser' => UserAgentSummary::parse($event->user_agent)['browser'],
@@ -99,7 +104,7 @@ final class AccountController extends Controller
     }
 
     /** Vérifie le mot de passe actuel avec limitation des essais ; message identique quelle que soit la cause. */
-    private function confirmCurrentPassword(User $user, string $password, string $scope): void
+    private function confirmCurrentPassword(User $user, #[\SensitiveParameter] string $password, string $scope): void
     {
         $key = 'admin-account:'.$scope.':'.$user->getKey();
         if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {

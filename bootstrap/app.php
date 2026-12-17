@@ -26,9 +26,13 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Production traffic only reaches PHP through Caddy → Nginx on the private Docker network,
-        // and Caddy replaces any client-supplied X-Forwarded-* headers.
-        $middleware->trustProxies(at: '*');
+        // Production traffic only reaches PHP through Caddy → Nginx on the private Docker network.
+        // Caddy rewrites X-Forwarded-For, -Proto and -Host, but passes -Prefix and -Port through from
+        // the client: only the first three are trusted, and only from loopback or a private network.
+        $middleware->trustProxies(
+            at: ['127.0.0.1', '::1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7'],
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PROTO,
+        );
         $middleware->append(AssignRequestId::class);
         $middleware->append(SecurityHeaders::class);
         // Cookie de langue lu et écrit par le sélecteur FR/EN (JavaScript) : valeur fr|en, sans donnée personnelle.
@@ -43,6 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // No-op until SENTRY_LARAVEL_DSN is set in the server .env.
         Integration::handles($exceptions);
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*'),
+            // The contact form is sent through fetch: its validation and throttle errors come back as JSON.
+            fn (Request $request) => $request->is('api/*') || ($request->is('fr/contact', 'en/contact') && $request->expectsJson()),
         );
     })->create();

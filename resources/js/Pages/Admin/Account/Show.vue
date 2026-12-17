@@ -10,7 +10,7 @@ import { hasErrorUnder, provideSectionGroup } from '@admin/lib/collapsible';
 import { useConfirm } from '@admin/lib/confirm';
 
 type SessionItem = { handle: string; browser: string; platform: string; device: string; ip: string | null; last_activity: string; current: boolean };
-type LoginItem = { id: number; succeeded: boolean; ip: string | null; at: string; browser: string; platform: string };
+type LoginItem = { id: number; succeeded: boolean; reason: string | null; ip: string | null; at: string; browser: string; platform: string };
 
 const props = defineProps<{
   account: { name: string; email: string };
@@ -41,8 +41,8 @@ const messages = {
     confirmOneTitle: 'Déconnecter cette session ?', confirmOneMessage: 'Cet appareil devra se reconnecter.',
     confirmAllTitle: 'Déconnecter tous les autres appareils ?', confirmAllMessage: 'Seul l’appareil actuel restera connecté.',
     confirmLabel: 'Déconnecter',
-    security: 'Sécurité', securityHint: 'Dix dernières tentatives de connexion (adresse IP masquée en partie).',
-    succeeded: 'Réussie', failed: 'Échec', date: 'Date', ip: 'Adresse IP', result: 'Résultat', device: 'Appareil', empty: 'Aucune tentative enregistrée.',
+    security: 'Sécurité', securityHint: 'Dernières connexions réussies et dernières tentatives refusées, dix de chaque (adresse IP masquée en partie).',
+    succeeded: 'Réussie', failed: 'Échec', locked: 'Bloquée', resetRequested: 'Lien de réinitialisation demandé', resetCompleted: 'Mot de passe réinitialisé', date: 'Date', ip: 'Adresse IP', result: 'Résultat', device: 'Appareil', empty: 'Aucune tentative enregistrée.',
     errorsTitle: 'Certains champs sont invalides.',
     device_mobile: 'Mobile', device_tablet: 'Tablette', device_desktop: 'Ordinateur',
   },
@@ -67,8 +67,8 @@ const messages = {
     confirmOneTitle: 'Sign out this session?', confirmOneMessage: 'That device will have to sign in again.',
     confirmAllTitle: 'Sign out all other devices?', confirmAllMessage: 'Only the current device will stay signed in.',
     confirmLabel: 'Sign out',
-    security: 'Security', securityHint: 'Last ten sign-in attempts (IP address partly masked).',
-    succeeded: 'Succeeded', failed: 'Failed', date: 'Date', ip: 'IP address', result: 'Result', device: 'Device', empty: 'No attempt recorded.',
+    security: 'Security', securityHint: 'Latest successful sign-ins and latest refused attempts, ten of each (IP address partly masked).',
+    succeeded: 'Succeeded', failed: 'Failed', locked: 'Locked out', resetRequested: 'Reset link requested', resetCompleted: 'Password reset', date: 'Date', ip: 'IP address', result: 'Result', device: 'Device', empty: 'No attempt recorded.',
     errorsTitle: 'Some fields are invalid.',
     device_mobile: 'Mobile', device_tablet: 'Tablet', device_desktop: 'Computer',
   },
@@ -77,6 +77,18 @@ const messages = {
 const page = usePage<{ locale?: string }>();
 const lang = computed(() => (page.props.locale === 'en' ? 'en' : 'fr'));
 const t = computed(() => messages[lang.value]);
+
+function loginLabel(login: LoginItem): string {
+  if (login.reason === 'reset_requested') return t.value.resetRequested;
+  if (login.reason === 'reset_completed') return t.value.resetCompleted;
+  if (login.reason === 'locked') return t.value.locked;
+  return login.succeeded ? t.value.succeeded : t.value.failed;
+}
+
+function loginTone(login: LoginItem): string {
+  if (login.reason === 'reset_requested') return 'text-muted-foreground';
+  return login.succeeded ? 'text-success' : 'text-destructive';
+}
 
 provideSectionGroup('account');
 const confirm = useConfirm();
@@ -245,7 +257,7 @@ function revokeOthers(): void {
               <p class="text-sm font-semibold"><time :datetime="login.at">{{ when(login.at) }}</time></p>
               <p class="text-xs text-muted-foreground">{{ [deviceLabel(login), login.ip].filter((part) => part).join(' · ') }}</p>
             </div>
-            <span class="admin-badge" :class="login.succeeded ? 'text-success' : 'text-destructive'">{{ login.succeeded ? t.succeeded : t.failed }}</span>
+            <span class="admin-badge" :class="loginTone(login)">{{ loginLabel(login) }}</span>
           </li>
         </ul>
       </CollapsibleSection>

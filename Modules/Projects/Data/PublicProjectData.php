@@ -27,6 +27,11 @@ final readonly class PublicProjectData
         public array $sections,
         public array $media,
         public array $skillKeys = [],
+        // Titre et description de référencement saisis dans l'admin (facultatifs).
+        public ?string $seoTitle = null,
+        public ?string $seoDescription = null,
+        // Dernière modification publique (ISO 8601), pour le <lastmod> du sitemap.
+        public ?string $updatedAt = null,
     ) {}
 
     /** @return array<string, mixed> */
@@ -72,6 +77,9 @@ final readonly class PublicProjectData
             'sections' => $this->sections,
             'media' => $this->media,
             'skill_keys' => $this->skillKeys,
+            'seo_title' => $this->seoTitle,
+            'seo_description' => $this->seoDescription,
+            'updated_at' => $this->updatedAt,
         ], JSON_THROW_ON_ERROR);
     }
 
@@ -91,7 +99,10 @@ final readonly class PublicProjectData
          *     demo_url: string|null,
          *     sections: list<array{type: string, heading: string, body: string}>,
          *     media: list<array<string, mixed>>,
-         *     skill_keys?: list<string>
+         *     skill_keys?: list<string>,
+         *     seo_title?: string|null,
+         *     seo_description?: string|null,
+         *     updated_at?: string|null
          * } $data
          */
         $data = json_decode($payload, true, flags: JSON_THROW_ON_ERROR);
@@ -110,6 +121,10 @@ final readonly class PublicProjectData
             sections: $data['sections'],
             media: $data['media'],
             skillKeys: $data['skill_keys'] ?? [],
+            // Absents des entrées de cache écrites avant l'ajout des champs.
+            seoTitle: $data['seo_title'] ?? null,
+            seoDescription: $data['seo_description'] ?? null,
+            updatedAt: $data['updated_at'] ?? null,
         );
     }
 }

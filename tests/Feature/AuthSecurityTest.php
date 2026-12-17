@@ -57,7 +57,8 @@ final class AuthSecurityTest extends TestCase
         $this->attempt('admin@example.test', self::$secret)->assertSessionHasErrors('email');
         $this->assertGuest();
 
-        $this->assertSame(2, AdminLoginEvent::query()->where('reason', 'locked')->count());
+        // Une seule ligne « locked » : celle du verrouillage. La tentative refusée pendant le verrouillage n'est pas journalisée.
+        $this->assertSame(1, AdminLoginEvent::query()->where('reason', 'locked')->count());
         $this->assertSame(1, AdminLoginEvent::query()->where('reason', 'failed')->count() - 1);
     }
 

@@ -4,7 +4,7 @@
     );
     $url = route('portfolio.projects.show', ['locale' => $locale, 'slug' => $project->slug]);
 @endphp
-<article class="card card--lift project-card" data-scroll-reveal>
+<article class="card card--lift project-card" style="--i: {{ $index ?? 0 }}">
     @if ($cover)
         <div class="project-card__cover">
             <img src="{{ route('portfolio.media.show', ['locale' => $locale, 'deliveryKey' => $cover['delivery_key']]) }}" width="{{ $cover['width'] ?? 1200 }}" height="{{ $cover['height'] ?? 675 }}" alt="{{ $cover['alt_text'] }}" loading="lazy" decoding="async">

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Modules\Projects\Database\Factories\ProjectFactory;
 use Modules\Projects\Enums\ProjectLifecycle;
 use Modules\Projects\Enums\PublicationStatus;
@@ -17,6 +18,7 @@ use Modules\Projects\Enums\RepositoryVisibility;
 
 /**
  * @property int $id
+ * @property Carbon|null $updated_at
  * @property string $uuid
  * @property string $slug
  * @property ProjectLifecycle $lifecycle_status

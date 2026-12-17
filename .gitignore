@@ -40,6 +40,7 @@ AGENTS.md
 .aider*
 .github/copilot-instructions.md
 .understand-anything/
+skills-lock.json
 
 # Internal documentation, planning and working files
 /docs/

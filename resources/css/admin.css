@@ -37,7 +37,7 @@
   --color-accent-foreground: var(--text);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
-  --color-input: var(--border-strong);
+  --color-input: var(--input-border);
   --color-ring: var(--focus);
   --color-primary: var(--accent-text);
   --color-primary-foreground: var(--accent-ink);
@@ -63,6 +63,7 @@
   --text-soft: #d3d3d3;
   --border: #2a2527;
   --border-strong: #4a4042;
+  --input-border: #80767a;
   --accent: #ba181b;
   --accent-hover: #a4161a;
   --accent-text: #ff7a7d;
@@ -93,6 +94,7 @@
   --text-soft: #3b3034;
   --border: #e8dcdc;
   --border-strong: #cbb8b9;
+  --input-border: #8a7a7c;
   --accent: #ba181b;
   --accent-hover: #a4161a;
   --accent-text: #b3141a;
@@ -123,6 +125,7 @@
     --text-soft: #3b3034;
     --border: #e8dcdc;
     --border-strong: #cbb8b9;
+    --input-border: #8a7a7c;
     --accent: #ba181b;
     --accent-hover: #a4161a;
     --accent-text: #b3141a;
@@ -184,7 +187,7 @@
     border: 0;
     border-radius: var(--radius-md);
     background: var(--surface);
-    box-shadow: inset 0 0 0 1.5px var(--border-strong);
+    box-shadow: inset 0 0 0 1.5px var(--input-border);
     padding: 0.65rem 0.9rem;
     color: var(--text);
     transition: box-shadow 200ms var(--ease, ease), background-color 200ms var(--ease, ease);

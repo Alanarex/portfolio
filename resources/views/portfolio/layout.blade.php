@@ -7,23 +7,56 @@
     <meta name="description" content="{{ $meta['description'] }}">
     <meta name="theme-color" content="#faf6f6" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0b090a" media="(prefers-color-scheme: dark)">
-    <meta property="og:type" content="website">
+    @php
+        // Image de partage : visuel du projet si disponible, sinon l'image 1200×630 du site si elle est déployée,
+        // sinon le portrait (vertical 640×800 → carte « summary »).
+        $shareImage = $ogImage ?? (is_file(public_path('assets/brand/og-image-1200x630.jpg'))
+            ? [
+                'url' => asset('assets/brand/og-image-1200x630.jpg'),
+                'width' => 1200,
+                'height' => 630,
+                'alt' => __('portfolio.meta.home_title'),
+                'type' => 'image/jpeg',
+            ]
+            : [
+                'url' => asset('assets/brand/portrait-hero-640.webp'),
+                'width' => 640,
+                'height' => 800,
+                'alt' => __('portfolio.hero.portrait_alt'),
+                'type' => 'image/webp',
+            ]);
+        $shareImageSized = $shareImage['width'] !== null && $shareImage['height'] !== null;
+        $largeCard = $shareImageSized && $shareImage['width'] > $shareImage['height'];
+    @endphp
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="{{ $profile?->displayName ?? __('portfolio.brand_fallback') }}">
+    <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+    @isset($modifiedTime)
+    <meta property="article:modified_time" content="{{ $modifiedTime }}">
+    @endisset
     <meta property="og:site_name" content="{{ $settings?->siteName ?? __('portfolio.brand_fallback') }}">
     <meta property="og:locale" content="{{ $locale === 'fr' ? 'fr_FR' : 'en_GB' }}">
+    @if (isset($alternates[$alternateLocale]))
     <meta property="og:locale:alternate" content="{{ $locale === 'fr' ? 'en_GB' : 'fr_FR' }}">
+    @endif
     <meta property="og:title" content="{{ $meta['title'] }}">
     <meta property="og:description" content="{{ $meta['description'] }}">
     <meta property="og:url" content="{{ $meta['canonical'] }}">
-    <meta property="og:image" content="{{ asset('assets/brand/portrait-hero-640.webp') }}">
-    <meta property="og:image:alt" content="{{ __('portfolio.hero.portrait_alt') }}">
-    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:image" content="{{ $shareImage['url'] }}">
+    @if ($shareImageSized)
+    <meta property="og:image:width" content="{{ $shareImage['width'] }}">
+    <meta property="og:image:height" content="{{ $shareImage['height'] }}">
+    @endif
+    @isset($shareImage['type'])
+    <meta property="og:image:type" content="{{ $shareImage['type'] }}">
+    @endisset
+    <meta property="og:image:alt" content="{{ $shareImage['alt'] }}">
+    <meta name="twitter:card" content="{{ $largeCard ? 'summary_large_image' : 'summary' }}">
     <meta name="twitter:title" content="{{ $meta['title'] }}">
     <meta name="twitter:description" content="{{ $meta['description'] }}">
-    <meta name="twitter:image" content="{{ asset('assets/brand/portrait-hero-640.webp') }}">
-    @php
-        $frUrl = $locale === 'fr' ? $meta['canonical'] : $alternateUrl;
-        $enUrl = $locale === 'en' ? $meta['canonical'] : $alternateUrl;
-    @endphp
+    <meta name="twitter:image" content="{{ $shareImage['url'] }}">
+    <meta name="twitter:image:alt" content="{{ $shareImage['alt'] }}">
+    <link rel="alternate" type="text/markdown" title="llms.txt" href="{{ route('portfolio.llms') }}">
     {{-- Tab icon follows the browser/OS colour scheme; favicon.ico is the fallback. --}}
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     {{-- Google Search : icône sans media query, taille multiple de 48 px, dans le HTML initial. --}}
@@ -36,9 +69,10 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
     <link rel="canonical" href="{{ $meta['canonical'] }}">
-    <link rel="alternate" hreflang="fr" href="{{ $frUrl }}">
-    <link rel="alternate" hreflang="en" href="{{ $enUrl }}">
-    <link rel="alternate" hreflang="x-default" href="{{ $frUrl }}">
+    {{-- Carte Hreflang fournie par le contrôleur (x-default compris), identique à celle du sitemap. --}}
+    @foreach ($alternates as $hreflang => $hreflangUrl)
+    <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $hreflangUrl }}">
+    @endforeach
     <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         (function () {
@@ -51,7 +85,9 @@
                     theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
                 }
                 root.setAttribute('data-theme', theme);
-                if (sessionStorage.getItem('loaded') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                // Robots (Googlebot, moteurs IA, Lighthouse) : pas de rideau de 3,9 s devant le contenu à analyser.
+                var bot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|gptbot|claude|perplexity/i.test(navigator.userAgent);
+                if (bot || sessionStorage.getItem('loaded') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
                     root.classList.add('no-loader');
                 }
                 // Arrivée après un changement de langue : le rideau se retire pour révéler la page.
@@ -68,14 +104,26 @@
             }
         })();
     </script>
+    {{-- Polices des titres (au-dessus de la ligne de flottaison) : fichiers versionnés lus dans le manifeste Vite. --}}
+    @foreach (['400', '700'] as $fontWeight)
+        @php
+            $fontUrl = \Illuminate\Support\Facades\Vite::asset("node_modules/@fontsource/orbitron/files/orbitron-latin-{$fontWeight}-normal.woff2");
+        @endphp
+        @if ($fontUrl !== '')
+    <link rel="preload" href="{{ $fontUrl }}" as="font" type="font/woff2" crossorigin>
+        @endif
+    @endforeach
     @vite(['resources/css/public.css', 'resources/js/public.ts'])
 </head>
 @php
     $brandName = $profile?->displayName ?? $settings?->siteName ?? __('portfolio.brand_fallback');
     $homeUrl = route('portfolio.home', ['locale' => $locale]);
     $socialLinks = $settings?->socialLinks ?? [];
-    $navSections = collect(['projets' => 'projects', 'experience' => 'experience', 'competences' => 'skills', 'contact' => 'contact'])
-        ->filter(fn (string $key, string $anchor): bool => $settings?->sectionVisible($anchor) ?? true);
+    // « À propos » regroupe activité, formation et intérêts : visible dès qu'une de ces parties l'est.
+    $navSections = collect(['projets' => 'projects', 'experience' => 'experience', 'competences' => 'skills', 'a-propos' => 'about', 'contact' => 'contact'])
+        ->filter(fn (string $key, string $anchor): bool => $anchor === 'a-propos'
+            ? collect(['activite', 'formation', 'interets'])->contains(fn (string $part): bool => $settings?->sectionVisible($part) ?? true)
+            : ($settings?->sectionVisible($anchor) ?? true));
     $contactOn = $settings?->sectionVisible('contact') ?? true;
 @endphp
 <body class="public-portfolio" data-analytics-driver="null">

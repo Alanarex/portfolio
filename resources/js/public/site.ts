@@ -15,6 +15,9 @@ try {
 // la valeur finale). On écrit donc le nombre en JavaScript, calé sur l'animation CSS `boot` (même durée et mêmes paliers).
 const loaderSpeed = document.querySelector<HTMLElement>('.loader .gauge__speed');
 
+// Durée de l'animation CSS `boot` (gauge.css) : à garder identique.
+const BOOT_MS = 1600;
+
 if (loaderSpeed && !root.classList.contains('no-loader')) {
     // cubic-bezier(0.45, 0, 0.2, 1), l'accélération appliquée à chaque palier de l'animation.
     const bezier = (x: number): number => {
@@ -31,9 +34,9 @@ if (loaderSpeed && !root.classList.contains('no-loader')) {
 
         return at(y1, y2, (lo + hi) / 2);
     };
-    // Paliers de `boot` (3,4 s) : 0 → 320 km/h à 52 %, retour au ralenti (29) à 78 %.
+    // Paliers de `boot` (1,6 s) : 0 → 320 km/h à 52 %, retour au ralenti (29) à 78 %.
     const speedAt = (ms: number): number => {
-        const progress = Math.min(Math.max(ms / 3400, 0), 1);
+        const progress = Math.min(Math.max(ms / BOOT_MS, 0), 1);
 
         if (progress <= 0.52) return 320 * bezier(progress / 0.52);
         if (progress <= 0.78) return 320 + (29 - 320) * bezier((progress - 0.52) / 0.26);
@@ -60,7 +63,7 @@ if (loaderSpeed && !root.classList.contains('no-loader')) {
             last = value;
         }
 
-        if (elapsed < 3400) requestAnimationFrame(tick);
+        if (elapsed < BOOT_MS) requestAnimationFrame(tick);
     };
 
     requestAnimationFrame(tick);

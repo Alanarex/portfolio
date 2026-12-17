@@ -168,6 +168,57 @@ final class PublicPortfolioTest extends TestCase
         $this->get('/en/projects/french-only-project')->assertNotFound();
     }
 
+    public function test_hreflang_only_lists_languages_where_the_project_exists(): void
+    {
+        $this->storedProject('bilingual-project', 'published', ['fr', 'en']);
+        $this->storedProject('french-only-project', 'published', ['fr']);
+        Cache::clear();
+        $this->bindSupportingReaders();
+        $this->app->instance(PublicProjectReader::class, new DatabasePublicProjectReader);
+
+        $this->get('/fr/projects/bilingual-project')
+            ->assertOk()
+            ->assertSee('hreflang="fr" href="'.url('/fr/projects/bilingual-project').'"', false)
+            ->assertSee('hreflang="en" href="'.url('/en/projects/bilingual-project').'"', false)
+            ->assertSee('hreflang="x-default" href="'.url('/fr/projects/bilingual-project').'"', false)
+            ->assertSee('<meta property="og:type" content="article">', false);
+
+        // Sans version anglaise : pas de hreflang « en » vers la liste des projets (lien non réciproque).
+        $this->get('/fr/projects/french-only-project')
+            ->assertOk()
+            ->assertSee('hreflang="fr" href="'.url('/fr/projects/french-only-project').'"', false)
+            ->assertDontSee('rel="alternate" hreflang="en"', false)
+            ->assertDontSee('og:locale:alternate', false);
+    }
+
+    public function test_project_page_uses_the_seo_title_and_description_entered_in_the_admin(): void
+    {
+        $tuned = $this->storedProject('seo-tuned-project', 'published', ['fr']);
+        $tuned->translations()->where('locale', 'fr')->update([
+            'seo_title' => 'Refonte Laravel du back-office — Alaa Khalil',
+            'seo_description' => 'Migration d’un back-office métier vers Laravel 12 : API REST, tests automatisés et déploiement continu, livrés en trois mois.',
+        ]);
+        $this->storedProject('plain-project', 'published', ['fr']);
+        Cache::clear();
+        $this->bindSupportingReaders();
+        $this->app->instance(PublicProjectReader::class, new DatabasePublicProjectReader);
+
+        // Deux passages : le second lit l'entrée de cache, qui doit conserver les champs SEO.
+        foreach ([1, 2] as $pass) {
+            $this->get('/fr/projects/seo-tuned-project')
+                ->assertOk()
+                ->assertSee('<title>Refonte Laravel du back-office — Alaa Khalil</title>', false)
+                ->assertSee('content="Migration d’un back-office métier vers Laravel 12', false)
+                ->assertSee('<meta property="article:modified_time" content="'.now()->format('Y-m-d'), false);
+        }
+
+        // Sans champs SEO : titre par défaut ; résumé trop court (< 50 car.) → description générique.
+        $this->get('/fr/projects/plain-project')
+            ->assertOk()
+            ->assertSee('<title>plain-project — Étude de cas | Alaa Khalil</title>', false)
+            ->assertSee('<meta name="description" content="'.e(__('portfolio.meta.projects_description', [], 'fr')).'">', false);
+    }
+
     public function test_media_delivery_rechecks_project_publication_locale_and_asset_visibility(): void
     {
         Storage::fake('local');

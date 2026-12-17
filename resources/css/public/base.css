@@ -2,7 +2,8 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+/* Le header collant ne doit pas masquer l’élément focalisé (WCAG 2.4.11). */
+html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
 
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
@@ -80,7 +81,7 @@ p { max-width: 68ch; margin-block: 0; }
     margin-bottom: var(--space-3);
     color: var(--color-text-muted);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
@@ -114,7 +115,7 @@ p { max-width: 68ch; margin-block: 0; }
         animation: glitch-body 2.8s steps(1, end) var(--glitch-delay) infinite;
     }
 
-    .js:not(.no-loader) .stroke { --glitch-delay: 3.8s; }
+    .js:not(.no-loader) .stroke { --glitch-delay: 1.8s; }
 
     .stroke[data-text]::before,
     .stroke[data-text]::after {
@@ -162,7 +163,7 @@ p { max-width: 68ch; margin-block: 0; }
     14%, 100% { opacity: 0; }
 }
 
-.mono { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted); }
+.mono { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted); }
 
 .visually-hidden {
     position: absolute;

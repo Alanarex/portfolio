@@ -145,7 +145,7 @@ html.menu-open { overflow: hidden; }
         text-decoration: none;
     }
 
-    .menu-sheet__num { margin-right: 0.9rem; color: var(--color-accent-text); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 400; }
+    .menu-sheet__num { margin-right: 0.9rem; color: var(--color-accent-text); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 400; }
     .menu-sheet__prefs { display: grid; gap: var(--space-2); padding: var(--space-4) 1.25rem calc(var(--space-5) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--color-border); background: var(--color-bg-elevated); }
     .menu-sheet__row { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; color: var(--color-text-soft); }
     .theme-toggle--menu { display: grid; width: 2.75rem; height: 2.75rem; }
@@ -230,7 +230,8 @@ html.menu-open { overflow: hidden; }
     .js .journey[data-three-preview]:not([data-state="unavailable"], [data-state="ready"], [data-view="list"]) .checklist { display: none; }
 
     /* Scène prête : voiture dans le tiers inférieur, feuille d'étape en bas */
-    .journey[data-state="ready"] { height: calc(100svh + var(--n, 4) * 95svh); }
+    .journey[data-state="ready"],
+    .js .journey[data-three-preview][data-auto]:not([data-state="unavailable"], [data-view="list"]) { height: calc(100svh + var(--n, 4) * 95svh); }
     .journey[data-state="ready"] .journey__hud { display: none; }
     .journey[data-state="ready"] .journey__lede { display: none; }
 
@@ -252,7 +253,7 @@ html.menu-open { overflow: hidden; }
     }
 
     .journey__sheet-text { display: flex; flex: 1; flex-direction: column; gap: 0.15rem; min-width: 0; }
-    .journey__sheet-period { margin: 0; color: var(--color-accent-text); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .journey__sheet-period { margin: 0; color: var(--color-accent-text); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
     .journey__sheet-title { margin: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; line-height: 1.2; }
     .journey__sheet-org { display: none; }
     .journey__sheet-dots { display: flex; gap: 0.3rem; margin: 0.25rem 0 0; padding: 0; list-style: none; }
@@ -277,7 +278,7 @@ html.menu-open { overflow: hidden; }
 
     .journey__next:active { transform: scale(0.94); }
 
-    .journey__credit { margin-top: var(--space-2); font-size: 0.7rem; line-height: 1.4; }
+    .journey__credit { margin-top: var(--space-2); font-size: 0.8rem; line-height: 1.4; }
     .journey__drag { inset: 42% auto auto 50%; transform: translateX(-50%); white-space: nowrap; }
     .journey[data-focus="true"] .journey__drag { opacity: 0; }
 
@@ -450,7 +451,7 @@ html.menu-open { overflow: hidden; }
         box-shadow: 0 0 0 6px rgb(229 56 59 / 25%);
     }
 
-    [data-accordion] .skillmap__meta { order: 2; margin: 0; padding-bottom: 0.9rem; color: var(--color-text-muted); font-size: 0.75rem; }
+    [data-accordion] .skillmap__meta { order: 2; margin: 0; padding-bottom: 0.9rem; color: var(--color-text-muted); font-size: 0.8rem; }
     [data-accordion] .skillmap__panel h3 { order: 1; margin: 0; padding-top: 0.7rem; font-size: 1.15rem; }
     [data-accordion] .skillmap__panel.is-open .skillmap__meta { padding-bottom: 0.2rem; }
 
@@ -494,5 +495,5 @@ html.menu-open { overflow: hidden; }
     }
 
     [data-accordion] .skillmap__panel .tag-row { margin-top: var(--space-2); }
-    .skillmap__related a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+    .skillmap__related a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; }
 }

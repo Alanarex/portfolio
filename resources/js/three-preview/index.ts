@@ -9,9 +9,13 @@ if (preview) {
     const MODEL_URL = '/models/amg-gt-roadster.glb';
     let loading: Promise<void> | undefined;
     let model: Promise<ArrayBuffer | undefined> | undefined;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // La barre n'avance que vers l'avant : le préchargement a déjà pu la remplir en partie.
+    let shownPercent = 0;
     const showProgress = (share: number): void => {
-        const percent = Math.round(Math.min(Math.max(share, 0), 1) * 100);
+        const percent = Math.max(shownPercent, Math.round(Math.min(Math.max(share, 0), 1) * 100));
+        shownPercent = percent;
         preview.style.setProperty('--load', `${percent}%`);
         loader?.setAttribute('aria-valuenow', String(percent));
         if (loaderLabel) {
@@ -68,9 +72,13 @@ if (preview) {
                 showProgress(0.9);
                 return mountThreePreview(preview, model);
             })
-            .then(() => {
+            .then(async () => {
                 showProgress(1);
+                // Les cartes et la barre s'effacent d'abord, puis la scène apparaît en fondu (voir site.css).
+                preview.dataset.revealing = 'true';
+                await new Promise((resolve) => setTimeout(resolve, reducedMotion ? 0 : 350));
                 preview.dataset.state = 'ready';
+                delete preview.dataset.revealing;
             })
             .catch(() => {
                 preview.dataset.state = 'unavailable';
@@ -144,6 +152,45 @@ if (preview) {
     }
 
     loadButton?.addEventListener('click', () => void loadPreview());
+
+    // Pendant la préparation, la section a déjà sa hauteur finale : les cartes d'étape suivent le défilement
+    // pour que la progression reste lisible avant l'arrivée de la scène (qui prend ensuite le relais).
+    const steps = [...preview.querySelectorAll<HTMLElement>('.journey__step')];
+    let stepFrame = 0;
+    const followSteps = (): void => {
+        stepFrame = 0;
+        const state = preview.dataset.state;
+        if (state === 'ready' || state === 'unavailable' || preview.dataset.view === 'list' || steps.length < 2) {
+            return;
+        }
+        const rect = preview.getBoundingClientRect();
+        const runway = rect.height - window.innerHeight;
+        if (runway <= 0) {
+            return;
+        }
+        const progress = Math.min(Math.max(-rect.top / runway, 0), 1);
+        // Même chronologie que la scène (scene.ts : arrêts devant chaque panneau), pour un passage de relais sans saut.
+        const count = steps.length;
+        const hold = Math.min(0.13, 0.62 / count);
+        const travel = (1 - count * hold) / (count + 1);
+        let active = 0;
+        let best = Infinity;
+        for (let index = 0; index < count; index++) {
+            const distance = Math.abs(progress - (travel * (index + 1) + hold * index + hold / 2));
+            if (distance < best) {
+                best = distance;
+                active = index;
+            }
+        }
+        steps.forEach((step, index) => step.classList.toggle('is-active', index === active));
+    };
+    window.addEventListener(
+        'scroll',
+        () => {
+            stepFrame ||= requestAnimationFrame(followSteps);
+        },
+        { passive: true },
+    );
 
     // Mobile : « Voir en liste » remplace la scène par des cartes empilées (et inversement). La scène 3D se met en pause.
     const viewButton = preview.querySelector<HTMLButtonElement>('[data-journey-view]');

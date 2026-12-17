@@ -38,8 +38,10 @@ final class SiteNameStructuredDataTest extends TestCase
             self::assertNotContains($site['name'], $site['alternateName']);
             self::assertContains('alaakhalil.dev', $site['alternateName']);
             self::assertSame(['fr', 'en'], $site['inLanguage']);
-            self::assertCount(1, $graph['WebPage']);
-            self::assertSame(url($uri), $graph['WebPage'][0]['url']);
+            // L'accueil est une ProfilePage (sous-type de WebPage) dont l'entité principale est la Person.
+            self::assertCount(1, $graph['ProfilePage']);
+            self::assertSame(url($uri), $graph['ProfilePage'][0]['url']);
+            self::assertSame(rtrim(route('portfolio.x-default'), '/').'/#person', $graph['ProfilePage'][0]['mainEntity']['@id']);
         }
     }
 

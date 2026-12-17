@@ -4,6 +4,7 @@ import './public/scroll-cards';
 import './public/skillmap';
 import './public/contact-form';
 import './public/terminal';
+import './public/tilt';
 import './three-preview/index';
 import './room-scene/index';
 
@@ -33,7 +34,11 @@ function syncToggles(theme: Theme): void {
     });
 }
 
+// Thème demandé mais pas encore appliqué (la View Transition l'applique plus tard) : deux clics rapides s'enchaînent bien.
+let pendingTheme: Theme | undefined;
+
 function applyTheme(theme: Theme): void {
+    pendingTheme = undefined;
     root.dataset.theme = theme;
     syncToggles(theme);
 
@@ -67,7 +72,9 @@ function switchTheme(next: Theme, origin: HTMLElement): void {
 
 toggles.forEach((button) => {
     button.addEventListener('click', () => {
-        switchTheme(currentTheme() === 'dark' ? 'light' : 'dark', button);
+        const next = (pendingTheme ?? currentTheme()) === 'dark' ? 'light' : 'dark';
+        pendingTheme = next;
+        switchTheme(next, button);
     });
 });
 

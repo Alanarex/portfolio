@@ -13,7 +13,7 @@
     --white-smoke: #f5f3f4;
 
     /* Typographie (polices auto-hébergées) */
-    --font-sans: "Orbitron", "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-display: "Orbitron", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
     --font-outline: var(--font-display);
     --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", consolas, monospace;
@@ -62,6 +62,7 @@
     --color-text-soft: var(--dust-grey);
     --color-border: #2a2527;
     --color-border-strong: #4a4042;
+    --color-input-border: #80767a;
     --color-accent: var(--mahogany-red-2);
     --color-accent-hover: var(--dark-garnet);
     --color-accent-light: var(--strawberry-red);
@@ -96,6 +97,7 @@
     --color-text-soft: #3b3034;
     --color-border: #e8dcdc;
     --color-border-strong: #cbb8b9;
+    --color-input-border: #8a7a7c;
     --color-accent: #ba181b;
     --color-accent-hover: #a4161a;
     --color-accent-light: #b3141a;
@@ -130,6 +132,7 @@
         --color-text-soft: #3b3034;
         --color-border: #e8dcdc;
         --color-border-strong: #cbb8b9;
+        --color-input-border: #8a7a7c;
         --color-accent: #ba181b;
         --color-accent-hover: #a4161a;
         --color-accent-light: #b3141a;

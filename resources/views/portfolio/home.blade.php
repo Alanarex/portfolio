@@ -81,10 +81,10 @@
             <div class="actions" data-reveal style="--i: 4">
                 @if ($sectionOn('projets'))<a class="button" href="#projets"><span>{{ __('portfolio.hero.projects_cta') }}</span><span class="button__arrow" aria-hidden="true">→</span></a>@endif
                 @if ($sectionOn('contact'))<a class="button button--ghost" href="#contact"><span>{{ __('portfolio.hero.contact_cta') }}</span></a>@endif
-                @if ($cvAvailable)
-                    <a class="button button--ghost" href="{{ route('portfolio.cv.download', ['locale' => $locale]) }}"><span>{{ __('portfolio.hero.cv_cta') }}</span></a>
-                @endif
             </div>
+            @if ($cvAvailable)
+                <p class="hero__cv" data-reveal style="--i: 4"><a class="hero__cv-link" href="{{ route('portfolio.cv.download', ['locale' => $locale]) }}">{{ __('portfolio.hero.cv_cta') }}</a></p>
+            @endif
             <p class="scroll-cue mono" data-reveal style="--i: 5" aria-hidden="true"><i></i>{{ __('portfolio.hero.scroll') }}</p>
         </div>
         {{-- Terminal : équivalent HTML statique sans JavaScript ; public/terminal.ts le rend interactif. Contenu issu du profil, des compétences, des projets et du parcours publiés (rien d'inventé, aucune coordonnée privée). --}}
@@ -133,7 +133,7 @@
             @php
                 $customPortrait = $publishedPortrait->url();
             @endphp
-            <picture class="hero__photo">
+            <picture class="hero__photo" data-tilt>
                 @if ($customPortrait)
                     <img src="{{ $customPortrait }}" width="640" height="800" alt="{{ __('portfolio.hero.portrait_alt') }}" decoding="async" fetchpriority="high">
                 @else
@@ -176,7 +176,7 @@
 
 
 @if ($sectionOn('actualites') && ($posts ?? []) !== [])
-    <section id="actualites" class="section" aria-labelledby="posts-title" style="padding-top: 0">
+    <section id="actualites" class="section section--flush-top" aria-labelledby="posts-title">
         <div class="container">
             <h2 id="posts-title" data-scroll-reveal>{{ __('portfolio.sections.posts') }}</h2>
             <ol class="posts">
@@ -198,7 +198,7 @@
 @endif
 
 @if ($sectionOn('projets'))
-<section class="section" id="projets" aria-labelledby="projects-title" style="padding-bottom: 0">
+<section class="section section--flush-bottom" id="projets" aria-labelledby="projects-title">
     <div class="container">
         <div class="section-heading">
             <div>
@@ -400,131 +400,158 @@
     </section>
 @endif
 
-@if ($sectionOn('activite') && $activityEnabled && (($githubActivity ?? null) || ($contributionGrid ?? null)))
-    <section class="section" id="activite" aria-labelledby="activity-title" style="padding-top: 0">
-        <div class="container">
-            <h2 id="activity-title" data-scroll-reveal>{{ __('portfolio.sections.activity') }}</h2>
-            @if ($contributionGrid ?? null)
-                @php
-                    $grid = $contributionGrid;
-                    $sourceLabels = ['github' => 'GitHub', 'gitlab' => 'GitLab'];
-                    $sourceSummary = collect($grid->totals)->map(fn (int $count, string $source): string => ($sourceLabels[$source] ?? $source).' '.$count)->implode(', ');
-                    $previousMonth = null;
-                @endphp
-                <figure class="contrib" data-scroll-reveal>
-                    <figcaption>
-                        <h3 class="activity__title">{{ __('portfolio.activity.grid.title') }}</h3>
-                        <p class="mono contrib__total">{{ __('portfolio.activity.grid.total', ['count' => number_format($grid->total, 0, ',', ' ')]) }}</p>
-                    </figcaption>
-                    <div class="contrib__scroll" tabindex="0" role="group" aria-label="{{ __('portfolio.activity.grid.title') }}">
-                        <div class="contrib__grid" role="img" aria-label="{{ __('portfolio.activity.grid.aria', ['count' => $grid->total, 'sources' => $sourceSummary]) }}" style="--weeks: {{ count($grid->weeks) }}">
-                            @foreach ($grid->weeks as $week)
-                                @php
-                                    $month = substr($week[0]['date'], 0, 7);
-                                    $label = $month !== $previousMonth ? Carbon::parse($week[0]['date'])->locale(app()->getLocale())->isoFormat('MMM') : '';
-                                    $previousMonth = $month;
-                                @endphp
-                                <span class="contrib__month" aria-hidden="true" style="grid-column: {{ $loop->iteration }}">{{ $label }}</span>
-                                @foreach ($week as $day)
-                                    <span class="contrib__cell" data-level="{{ $day['level'] }}" style="grid-column: {{ $loop->parent->iteration }}; grid-row: {{ $loop->iteration + 1 }}" title="{{ trans_choice('portfolio.activity.grid.day', $day['count'], ['count' => $day['count'], 'date' => Carbon::parse($day['date'])->locale(app()->getLocale())->isoFormat('LL')]) }}"></span>
-                                @endforeach
-                            @endforeach
-                        </div>
+@php
+    $aboutActivity = $sectionOn('activite') && $activityEnabled && (($githubActivity ?? null) || ($contributionGrid ?? null));
+    $aboutFormation = $sectionOn('formation') && ($certifications !== [] || $languages !== []);
+    $aboutInterests = $sectionOn('interets');
+@endphp
+@if ($aboutActivity || $aboutFormation || $aboutInterests)
+{{-- « À propos » regroupe activité, formation et intérêts ; les ancres et interrupteurs d'admin de chaque partie sont conservés. --}}
+<section class="section section--flush-top about" id="a-propos" aria-labelledby="about-title">
+    <div class="container">
+        <h2 id="about-title" data-scroll-reveal>{{ __('portfolio.sections.about') }}</h2>
+        @if ($aboutActivity)
+            <section class="about__part" id="activite" aria-labelledby="activity-title">
+                <div>
+                    <h3 class="about__title" id="activity-title" data-scroll-reveal>{{ __('portfolio.sections.activity') }}</h3>
+                    @if ($contributionGrid ?? null)
+                        @php
+                            $grid = $contributionGrid;
+                            $sourceLabels = ['github' => 'GitHub', 'gitlab' => 'GitLab'];
+                            $sourceSummary = collect($grid->totals)->map(fn (int $count, string $source): string => ($sourceLabels[$source] ?? $source).' '.$count)->implode(', ');
+                            $previousMonth = null;
+                        @endphp
+                        <figure class="contrib" data-scroll-reveal>
+                            <figcaption>
+                                <h4 class="activity__title">{{ __('portfolio.activity.grid.title') }}</h4>
+                                <p class="mono contrib__total">{{ __('portfolio.activity.grid.total', ['count' => number_format($grid->total, 0, ',', ' ')]) }}</p>
+                            </figcaption>
+                            <div class="contrib__scroll" tabindex="0" role="group" aria-label="{{ __('portfolio.activity.grid.title') }}">
+                                <div class="contrib__grid" role="img" aria-label="{{ __('portfolio.activity.grid.aria', ['count' => $grid->total, 'sources' => $sourceSummary]) }}" style="--weeks: {{ count($grid->weeks) }}">
+                                    @foreach ($grid->weeks as $week)
+                                        @php
+                                            $month = substr($week[0]['date'], 0, 7);
+                                            $label = $month !== $previousMonth ? Carbon::parse($week[0]['date'])->locale(app()->getLocale())->isoFormat('MMM') : '';
+                                            $previousMonth = $month;
+                                        @endphp
+                                        <span class="contrib__month" aria-hidden="true" style="grid-column: {{ $loop->iteration }}">{{ $label }}</span>
+                                        @foreach ($week as $day)
+                                            <span class="contrib__cell" data-level="{{ $day['level'] }}" style="grid-column: {{ $loop->parent->iteration }}; grid-row: {{ $loop->iteration + 1 }}" title="{{ trans_choice('portfolio.activity.grid.day', $day['count'], ['count' => $day['count'], 'date' => Carbon::parse($day['date'])->locale(app()->getLocale())->isoFormat('LL')]) }}"></span>
+                                        @endforeach
+                                    @endforeach
+                                </div>
+                            </div>
+                            <p class="contrib__legend hint" aria-hidden="true">{{ __('portfolio.activity.grid.less') }} @foreach ([0, 1, 2, 3, 4] as $level)<span class="contrib__cell" data-level="{{ $level }}"></span>@endforeach {{ __('portfolio.activity.grid.more') }}</p>
+                            <details class="contrib__details">
+                                <summary>{{ __('portfolio.activity.grid.by_source') }}</summary>
+                                <table>
+                                    <thead><tr><th scope="col">{{ __('portfolio.activity.grid.month') }}</th><th scope="col">{{ __('portfolio.activity.grid.contributions') }}</th></tr></thead>
+                                    <tbody>@foreach ($grid->months as $row)<tr><th scope="row">{{ Carbon::parse($row['month'].'-01')->locale(app()->getLocale())->isoFormat('MMMM YYYY') }}</th><td>{{ $row['count'] }}</td></tr>@endforeach</tbody>
+                                </table>
+                            </details>
+                        </figure>
+                    @endif
+                    <div class="activity">
+                        @if ($githubActivity && $githubActivity->events !== [])
+                            <div>
+                                <h4 class="activity__title">{{ __('portfolio.activity.recent') }}</h4>
+                                <ol class="events">
+                                    @foreach ($githubActivity->events as $event)
+                                        <li>
+                                            <a href="{{ $event['url'] }}" rel="noopener noreferrer" target="_blank">{{ trans_choice('portfolio.activity.events.'.$event['type'], $event['count'], ['repo' => $event['repo'], 'title' => $event['title'] ?? '', 'count' => $event['count']]) }}</a>
+                                            <time class="mono" datetime="{{ $event['at'] }}">{{ Carbon::parse($event['at'])->locale(app()->getLocale())->diffForHumans() }}</time>
+                                        </li>
+                                    @endforeach
+                                </ol>
+                            </div>
+                        @endif
                     </div>
-                    <p class="contrib__legend hint" aria-hidden="true">{{ __('portfolio.activity.grid.less') }} @foreach ([0, 1, 2, 3, 4] as $level)<span class="contrib__cell" data-level="{{ $level }}"></span>@endforeach {{ __('portfolio.activity.grid.more') }}</p>
-                    <details class="contrib__details">
-                        <summary>{{ __('portfolio.activity.grid.by_source') }}</summary>
-                        <table>
-                            <thead><tr><th scope="col">{{ __('portfolio.activity.grid.month') }}</th><th scope="col">{{ __('portfolio.activity.grid.contributions') }}</th></tr></thead>
-                            <tbody>@foreach ($grid->months as $row)<tr><th scope="row">{{ Carbon::parse($row['month'].'-01')->locale(app()->getLocale())->isoFormat('MMMM YYYY') }}</th><td>{{ $row['count'] }}</td></tr>@endforeach</tbody>
-                        </table>
-                    </details>
-                    <p class="hint">{{ __('portfolio.activity.grid.note') }}</p>
-                </figure>
-            @endif
-            <div class="activity">
-                @if ($githubActivity && $githubActivity->events !== [])
-                    <div>
-                        <h3 class="activity__title">{{ __('portfolio.activity.recent') }}</h3>
-                        <ol class="events">
-                            @foreach ($githubActivity->events as $event)
-                                <li>
-                                    <a href="{{ $event['url'] }}" rel="noopener noreferrer" target="_blank">{{ trans_choice('portfolio.activity.events.'.$event['type'], $event['count'], ['repo' => $event['repo'], 'title' => $event['title'] ?? '', 'count' => $event['count']]) }}</a>
-                                    <time class="mono" datetime="{{ $event['at'] }}">{{ Carbon::parse($event['at'])->locale(app()->getLocale())->diffForHumans() }}</time>
-                                </li>
-                            @endforeach
-                        </ol>
+                </div>
+            </section>
+        @endif
+        @if ($aboutFormation)
+            <section class="about__part" id="formation" aria-labelledby="education-title">
+                <div>
+                    <h3 class="about__title" id="education-title" data-scroll-reveal>{{ __('portfolio.sections.education') }}</h3>
+                    <div class="credentials">
+                        @if ($certifications !== [])
+                            <div>
+                                <h4 class="credentials__title mono" data-scroll-reveal>{{ __('portfolio.sections.certifications') }}</h4>
+                                <ul class="plates">
+                                    @foreach ($certifications as $certification)
+                                        <li class="plate" data-scroll-reveal>
+                                            <span class="plate__year mono">{{ $certification['issued']['year'] ?? '' }}</span>
+                                            <span class="plate__name">{{ $certification['name'] }}</span>
+                                            @if ($certification['issuer'])<span class="plate__issuer mono">{{ $certification['issuer'] }}</span>@endif
+                                            @if (! empty($certification['verification_url']))
+                                                <a class="plate__link mono" href="{{ $certification['verification_url'] }}" rel="noopener noreferrer" target="_blank" aria-label="{{ __('portfolio.sections.certification_link') }} : {{ $certification['name'] }}">{{ __('portfolio.sections.certification_link') }} <span aria-hidden="true">↗</span></a>
+                                            @endif
+                                            @if (str_contains(strtoupper((string) $certification['name']), 'TOEIC') && is_numeric($certification['result'] ?? null))
+                                                @include('portfolio.partials.score', ['label' => 'TOEIC', 'value' => (int) $certification['result'], 'max' => 990])
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                        @if ($languages !== [])
+                            <div>
+                                <h4 class="credentials__title mono" data-scroll-reveal>{{ __('portfolio.sections.languages') }}</h4>
+                                <ul class="levels">
+                                    @foreach ($languages as $language)
+                                        @php
+                                            $label = (string) ($language['proficiency_label'] ?? '');
+                                            $cefr = strtoupper((string) ($language['cefr_level'] ?? ''));
+                                            // Langue maternelle ou bilingue : jauge pleine, même sans niveau CECRL.
+                                            $level = $cefrLevels[$cefr] ?? (preg_match('/maternelle|native|bilingu/iu', $label) === 1 ? 6 : null);
+                                        @endphp
+                                        <li class="level" data-scroll-reveal>
+                                            <div class="level__head">
+                                                <span class="level__name">{{ $language['name'] }}</span>
+                                                <span class="level__label mono">{{ $label }}@if ($cefr !== '' && strcasecmp($cefr, $label) !== 0) · {{ $cefr }}@endif</span>
+                                            </div>
+                                            @if ($level)
+                                                <div class="level__meter" role="img" aria-label="{{ $language['name'] }} : {{ $label }}">
+                                                    @foreach (range(1, 6) as $tick)<i @class(['is-on' => $tick <= $level])></i>@endforeach
+                                                </div>
+                                            @endif
+                                            @php
+                                                $evidence = (string) ($language['evidence'] ?? '');
+                                                $toeic = preg_match('/TOEIC\D{0,12}(\d{3})(?:\s*(?:\/|sur|on|out of)\s*(\d{3}))?/iu', $evidence, $score) === 1 ? ['value' => (int) $score[1], 'max' => (int) ($score[2] ?? 990)] : null;
+                                            @endphp
+                                            @if ($toeic)
+                                                @include('portfolio.partials.score', ['label' => 'TOEIC', 'value' => $toeic['value'], 'max' => $toeic['max']])
+                                            @elseif ($evidence !== '')
+                                                <p class="level__evidence mono">{{ $evidence }}</p>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                     </div>
-                @endif
-            </div>
-            @if ($githubActivity)<p class="hint">{{ __('portfolio.activity.public_only', ['user' => $githubActivity->username]) }}</p>@endif
-        </div>
-    </section>
-@endif
-
-@if ($sectionOn('formation') && ($certifications !== [] || $languages !== []))
-    <section class="section" id="formation" aria-labelledby="education-title" style="padding-top: 0">
-        <div class="container">
-            <h2 id="education-title" data-scroll-reveal>{{ __('portfolio.sections.education') }}</h2>
-            <div class="credentials">
-                @if ($certifications !== [])
-                    <div>
-                        <h3 class="credentials__title mono" data-scroll-reveal>{{ __('portfolio.sections.certifications') }}</h3>
-                        <ul class="plates">
-                            @foreach ($certifications as $certification)
-                                <li class="plate" data-scroll-reveal>
-                                    <span class="plate__year mono">{{ $certification['issued']['year'] ?? '' }}</span>
-                                    <span class="plate__name">{{ $certification['name'] }}</span>
-                                    @if ($certification['issuer'])<span class="plate__issuer mono">{{ $certification['issuer'] }}</span>@endif
-                                    @if (! empty($certification['verification_url']))
-                                        <a class="plate__link mono" href="{{ $certification['verification_url'] }}" rel="noopener noreferrer" target="_blank" aria-label="{{ __('portfolio.sections.certification_link') }} : {{ $certification['name'] }}">{{ __('portfolio.sections.certification_link') }} <span aria-hidden="true">↗</span></a>
-                                    @endif
-                                    @if (str_contains(strtoupper((string) $certification['name']), 'TOEIC') && is_numeric($certification['result'] ?? null))
-                                        @include('portfolio.partials.score', ['label' => 'TOEIC', 'value' => (int) $certification['result'], 'max' => 990])
-                                    @endif
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-                @if ($languages !== [])
-                    <div>
-                        <h3 class="credentials__title mono" data-scroll-reveal>{{ __('portfolio.sections.languages') }}</h3>
-                        <ul class="levels">
-                            @foreach ($languages as $language)
-                                @php
-                                    $label = (string) ($language['proficiency_label'] ?? '');
-                                    $cefr = strtoupper((string) ($language['cefr_level'] ?? ''));
-                                    // Langue maternelle ou bilingue : jauge pleine, même sans niveau CECRL.
-                                    $level = $cefrLevels[$cefr] ?? (preg_match('/maternelle|native|bilingu/iu', $label) === 1 ? 6 : null);
-                                @endphp
-                                <li class="level" data-scroll-reveal>
-                                    <div class="level__head">
-                                        <span class="level__name">{{ $language['name'] }}</span>
-                                        <span class="level__label mono">{{ $label }}@if ($cefr !== '' && strcasecmp($cefr, $label) !== 0) · {{ $cefr }}@endif</span>
-                                    </div>
-                                    @if ($level)
-                                        <div class="level__meter" role="img" aria-label="{{ $language['name'] }} : {{ $label }}">
-                                            @foreach (range(1, 6) as $tick)<i @class(['is-on' => $tick <= $level])></i>@endforeach
-                                        </div>
-                                    @endif
-                                    @php
-                                        $evidence = (string) ($language['evidence'] ?? '');
-                                        $toeic = preg_match('/TOEIC\D{0,12}(\d{3})(?:\s*(?:\/|sur|on|out of)\s*(\d{3}))?/iu', $evidence, $score) === 1 ? ['value' => (int) $score[1], 'max' => (int) ($score[2] ?? 990)] : null;
-                                    @endphp
-                                    @if ($toeic)
-                                        @include('portfolio.partials.score', ['label' => 'TOEIC', 'value' => $toeic['value'], 'max' => $toeic['max']])
-                                    @elseif ($evidence !== '')
-                                        <p class="level__evidence mono">{{ $evidence }}</p>
-                                    @endif
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-            </div>
-        </div>
-    </section>
+                </div>
+            </section>
+        @endif
+        @if ($aboutInterests)
+            <section class="about__part" id="interets" aria-labelledby="interests-title">
+                <div>
+                    <h3 class="about__title" id="interests-title" data-scroll-reveal>{{ __('portfolio.sections.interests') }}</h3>
+                    <p class="lede" data-scroll-reveal>{{ __('portfolio.sections.interests_intro') }}</p>
+                    <ul class="notes">
+                        @foreach (['aviation', 'cars', 'fishing'] as $interest)
+                            <li data-scroll-reveal>
+                                <span class="notes__code mono">{{ __('portfolio.interests.'.$interest.'_code') }}</span>
+                                <h4>{{ __('portfolio.interests.'.$interest) }}</h4>
+                                <p>{{ __('portfolio.interests.'.$interest.'_text') }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </section>
+        @endif
+    </div>
+</section>
 @endif
 
 @if ($sectionOn('atelier') && $scene !== null)
@@ -554,7 +581,7 @@
                     @endif
                 </div>
                 <div class="room__canvas" data-room-canvas></div>
-                <div class="room__bubble" data-room-bubble role="status" aria-live="polite" hidden><span data-room-bubble-text></span><button type="button" aria-label="{{ __('portfolio.room.close') }}">×</button></div>
+                <div class="room__bubble" data-room-bubble hidden><span data-room-bubble-text role="status"></span><button type="button" aria-label="{{ __('portfolio.room.close') }}">×</button></div>
                 <div class="room__controls" data-room-controls hidden>
                     <button class="button button--ghost" type="button" data-room-greet>{{ __('portfolio.room.greet') }}</button>
                     <button class="button button--ghost" type="button" data-room-enter>{{ __('portfolio.room.enter') }}</button>
@@ -580,26 +607,8 @@
     </section>
 @endif
 
-@if ($sectionOn('interets'))
-<section class="section" id="interets" aria-labelledby="interests-title" style="padding-top: 0">
-    <div class="container">
-        <h2 id="interests-title" data-scroll-reveal>{{ __('portfolio.sections.interests') }}</h2>
-        <p class="lede" data-scroll-reveal>{{ __('portfolio.sections.interests_intro') }}</p>
-        <ul class="notes">
-            @foreach (['aviation', 'cars', 'fishing'] as $interest)
-                <li data-scroll-reveal>
-                    <span class="notes__code mono">{{ __('portfolio.interests.'.$interest.'_code') }}</span>
-                    <h3>{{ __('portfolio.interests.'.$interest) }}</h3>
-                    <p>{{ __('portfolio.interests.'.$interest.'_text') }}</p>
-                </li>
-            @endforeach
-        </ul>
-    </div>
-</section>
-@endif
-
 @if ($sectionOn('contact'))
-<section class="section" id="contact" aria-labelledby="contact-title" style="padding-top: 0">
+<section class="section section--flush-top" id="contact" aria-labelledby="contact-title">
     <div class="container contact">
         <div>
             <h2 id="contact-title" data-scroll-reveal>{{ __('portfolio.sections.contact') }}</h2>
@@ -620,7 +629,7 @@
                 <p class="alert alert--success" role="status">{{ session('contact_success') }}</p>
             @endif
             @if ($settings?->contactFormEnabled)
-                <form class="contact-form" method="post" novalidate data-contact-form data-msg-name="{{ __('portfolio.contact.errors.name_required') }}" data-msg-email-required="{{ __('portfolio.contact.errors.email_required') }}" data-msg-email-invalid="{{ __('portfolio.contact.errors.email_invalid') }}" data-msg-message="{{ __('portfolio.contact.errors.message_required') }}" data-msg-message-min="{{ __('portfolio.contact.errors.message_min', ['min' => 10]) }}" action="{{ route('portfolio.contact.submit', ['locale' => $locale]) }}">
+                <form class="contact-form" method="post" novalidate data-contact-form data-msg-name="{{ __('portfolio.contact.errors.name_required') }}" data-msg-email-required="{{ __('portfolio.contact.errors.email_required') }}" data-msg-email-invalid="{{ __('portfolio.contact.errors.email_invalid') }}" data-msg-message="{{ __('portfolio.contact.errors.message_required') }}" data-msg-message-min="{{ __('portfolio.contact.errors.message_min', ['min' => 10]) }}" data-msg-sending="{{ __('portfolio.contact.sending') }}" data-msg-failed="{{ __('portfolio.contact.send_failed') }}" data-msg-throttled="{{ __('portfolio.contact.throttled') }}" action="{{ route('portfolio.contact.submit', ['locale' => $locale]) }}">
                     @csrf
                     <div class="field @error('name') field--error @enderror">
                         <input class="field__input" id="contact-name" name="name" aria-required="true" value="{{ old('name') }}" placeholder=" " required maxlength="120" autocomplete="name" @error('name') aria-invalid="true" aria-describedby="contact-name-error" @enderror>
@@ -650,9 +659,24 @@
                         <input id="contact-website" name="website" tabindex="-1" autocomplete="off">
                     </div>
                     <p class="hint contact-form__required">{{ __('portfolio.contact.required_note') }}</p>
-                    <button class="button" type="submit"><span>{{ __('portfolio.contact.submit') }}</span><span class="button__arrow" aria-hidden="true">→</span></button>
+                    <p class="error contact-form__failure" role="alert" data-contact-failure hidden></p>
+                    <button class="button" type="submit" data-contact-submit><span data-contact-submit-label>{{ __('portfolio.contact.submit') }}</span><span class="button__arrow" aria-hidden="true">→</span></button>
                     <p class="hint">{{ __('portfolio.contact.privacy') }}</p>
                 </form>
+                <div class="contact-sent" data-contact-sent hidden tabindex="-1" role="status" aria-live="polite">
+                    <p class="contact-sent__title"><span class="contact-sent__check" aria-hidden="true">✓</span>{{ __('portfolio.contact.success_title') }}</p>
+                    <p class="contact-sent__lead">{{ __('portfolio.contact.success') }}</p>
+                    <figure class="contact-sent__recap">
+                        <figcaption class="mono">{{ __('portfolio.contact.sent_recap') }}</figcaption>
+                        <dl>
+                            <dt>{{ __('portfolio.contact.name') }}</dt><dd data-sent-field="name"></dd>
+                            <dt>{{ __('portfolio.contact.email') }}</dt><dd data-sent-field="email"></dd>
+                            <dt data-sent-subject-label>{{ __('portfolio.contact.subject') }}</dt><dd data-sent-field="subject"></dd>
+                        </dl>
+                        <blockquote class="contact-sent__message" data-sent-field="message"></blockquote>
+                    </figure>
+                    <button type="button" class="button button--ghost" data-contact-again><span>{{ __('portfolio.contact.send_another') }}</span></button>
+                </div>
             @else
                 <p class="state">{{ __('portfolio.empty.contact') }}</p>
             @endif

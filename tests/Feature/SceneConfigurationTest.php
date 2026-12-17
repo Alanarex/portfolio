@@ -132,7 +132,7 @@ final class SceneConfigurationTest extends TestCase
             ->assertJsonPath('version', 1)
             ->assertJsonPath('locale', 'en')
             ->assertJsonCount(11, 'hotspots')
-            ->assertJsonPath('hotspots.0.href', url('/en').'#projets');
+            ->assertJsonPath('hotspots.0.href', '/en#projets');
     }
 
     public function test_hotspots_pointing_to_a_missing_activity_section_are_omitted(): void

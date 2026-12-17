@@ -49,6 +49,7 @@
     position: relative;
     padding: 0.6rem 0.9rem;
     color: var(--color-text-soft);
+    font-family: var(--font-display);
     font-size: 0.95rem;
     text-decoration: none;
     transition: color var(--transition-fast);
@@ -74,6 +75,10 @@
 /* Sections */
 .section { padding-block: clamp(var(--space-7), 10vw, var(--space-9)); }
 .section h2 { margin-top: var(--space-3); }
+
+/* Sections collées à la précédente : remplacent les styles inline, priment sur les marges mobiles. */
+.section.section--flush-top { padding-top: 0; }
+.section.section--flush-bottom { padding-bottom: 0; }
 .section__lede { margin-top: var(--space-4); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-6); }
 
@@ -196,9 +201,9 @@ body:has(.hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
 
 /* Positionnement */
 .statement { max-width: 20ch; font-size: clamp(2rem, 4.4vw, 3.75rem); line-height: 1.08; }
-.statement b { color: var(--color-accent-light); font-weight: 600; }
+.statement b { color: var(--color-accent-text); font-weight: 600; }
 .trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4); margin-top: var(--space-7); }
-.number { color: var(--color-accent-light); font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.1em; }
+.number { color: var(--color-accent-text); font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.1em; }
 .card h3 { margin-block: var(--space-4) var(--space-2); }
 .card p { color: var(--color-text-muted); }
 
@@ -234,13 +239,16 @@ body:has(.hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
 
 .stack__card:nth-child(1) .stack__visual { height: 20rem; }
 
-.tag { display: inline-block; padding: 0.3rem 0.8rem; border-radius: var(--radius-pill); color: var(--color-danger); background: var(--color-danger-surface); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; }
+.tag { display: inline-block; padding: 0.3rem 0.8rem; border-radius: var(--radius-pill); color: var(--color-danger); background: var(--color-danger-surface); font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.08em; }
 
 /* Aperçu 3D */
 
 /* Aperçu 3D : étage épinglé, la voiture avance avec le défilement */
 .journey { position: relative; overflow-x: clip; background: var(--color-bg); }
 .journey[data-state="ready"] { height: calc(100svh + var(--n, 4) * 125svh); }
+
+/* Chargement automatique : la hauteur finale est réservée dès le départ, la page ne saute pas quand la scène arrive. */
+.js .journey[data-three-preview][data-auto]:not([data-state="unavailable"], [data-view="list"]) { height: calc(100svh + var(--n, 4) * 125svh); }
 
 
 .journey__stage,
@@ -249,9 +257,20 @@ body:has(.hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
 
 .journey__stage { z-index: 0; background: var(--color-bg); cursor: grab; touch-action: pan-y; }
 .journey__stage:active { cursor: grabbing; }
-.journey__stage canvas { display: block; width: 100%; height: 100%; }
-.journey__poster { pointer-events: none; }
+.journey__stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 700ms var(--ease); }
+.journey__poster { pointer-events: none; transition: opacity 700ms var(--ease); }
 .journey[data-state="ready"] .journey__poster { opacity: 0; }
+
+/* Arrivée de la scène : le canevas apparaît en fondu pendant que l'affiche s'efface. */
+.journey[data-state="ready"] .journey__stage canvas { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .journey[data-state="ready"] :is(.journey__hud, .journey__speedo, .journey__drag, .journey__sheet) { animation: journey-in 600ms var(--ease) 200ms backwards; }
+}
+
+@keyframes journey-in {
+    from { opacity: 0; transform: translateY(0.5rem); }
+}
 
 .journey__scrim {
     z-index: 1;
@@ -276,7 +295,11 @@ body:has(.hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
 .journey[data-state="loading"] .journey__loader { display: block; }
 .journey__loader-bar { display: block; height: 0.3rem; overflow: hidden; border-radius: 999px; background: var(--color-border-strong); }
 .journey__loader-fill { display: block; width: var(--load, 0%); height: 100%; border-radius: inherit; background: var(--color-accent-light); box-shadow: 0 0 0.8rem var(--color-glow); transition: width 200ms ease-out; }
-.journey__loader-label { display: block; margin-top: var(--space-2); color: var(--color-text-muted); font-size: 0.75rem; letter-spacing: 0.08em; }
+.journey__loader-label { display: block; margin-top: var(--space-2); color: var(--color-text-muted); font-size: 0.8rem; letter-spacing: 0.08em; }
+
+/* Juste avant l'arrivée de la scène : les cartes d'étape et la barre de chargement s'effacent en douceur. */
+.journey[data-revealing] .journey__steps,
+.journey[data-revealing] .journey__loader { opacity: 0; transition: opacity 300ms var(--ease); }
 
 .journey__drag {
     position: absolute;
@@ -292,7 +315,7 @@ body:has(.hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
     background: rgb(var(--bg-rgb) / 78%);
     box-shadow: inset 0 0 0 1px var(--color-border);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     letter-spacing: 0.06em;
     transition: opacity 400ms var(--ease);
 }
@@ -317,7 +340,7 @@ body:has(.hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
     .journey__ui { padding-block: var(--space-6) var(--space-4); }
     .journey__copy .lede { font-size: 0.95rem; }
     .journey__drag { right: auto; left: 0; bottom: 7.5rem; }
-    .journey__credit { font-size: 0.7rem; }
+    .journey__credit { font-size: 0.8rem; }
 }
 
 /* Pages d'erreur */
@@ -335,3 +358,8 @@ body:has(.hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
 .legal__item { padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
 .legal__list dd { margin: var(--space-1) 0 0; }
 .legal__credits { display: grid; gap: var(--space-2); margin: var(--space-3) 0; padding-left: var(--space-5); color: var(--color-text-soft); }
+
+/* CV : lien texte sous les boutons du hero, pour laisser un seul appel à l'action principal. */
+.hero__cv { margin: var(--space-4) 0 0; font-size: 0.95rem; }
+.hero__cv-link { color: var(--color-text-soft); text-decoration: underline; text-decoration-color: var(--color-accent-light); text-underline-offset: 0.3em; }
+.hero__cv-link:hover { color: var(--color-text); }

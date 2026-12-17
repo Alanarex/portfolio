@@ -22,6 +22,8 @@ RUN apt-get update \
         unzip \
     && apt-get install -y --no-install-recommends --only-upgrade \
         linux-libc-dev libpam-modules libpam-modules-bin libpam-runtime libpam0g libzstd1 \
+        libc6 libc6-dev libc-bin libc-dev-bin login passwd mount util-linux util-linux-extra \
+        bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd intl pcntl pdo_pgsql zip \
     && pecl install redis \
@@ -75,6 +77,7 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-int
 
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/portfolio.ini
 COPY docker/php/php-production.ini /usr/local/etc/php/conf.d/zz-production.ini
+COPY docker/php/php-fpm-production.conf /usr/local/etc/php-fpm.d/zz-portfolio.conf
 
 USER www-data
 EXPOSE 9000

@@ -57,6 +57,8 @@ return [
 
     'before_send' => [ScrubSentryEvent::class, 'beforeSend'],
 
+    'before_send_transaction' => [ScrubSentryEvent::class, 'beforeSendTransaction'],
+
     // Configures which data is collected automatically, `null` keeps collecting data based on `send_default_pii`
     'data_collection' => null,
 
